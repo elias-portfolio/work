@@ -446,18 +446,18 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
                 </div>
 
                 <div class="maya-card-grid" aria-label="Cycling Maya glyph and image studies">
-                    <figure><div id="maya-card-1"><img id="maya-img-1" alt="Maya image study"></div><figcaption id="maya-caption-1">study</figcaption></figure>
-                    <figure><div id="maya-card-2"><img id="maya-img-2" alt="Maya image study"></div><figcaption id="maya-caption-2">study</figcaption></figure>
-                    <figure><div id="maya-card-3"><img id="maya-img-3" alt="Maya image study"></div><figcaption id="maya-caption-3">study</figcaption></figure>
-                    <figure><div id="maya-card-4"><img id="maya-img-4" alt="Maya image study"></div><figcaption id="maya-caption-4">study</figcaption></figure>
-                    <figure><div id="maya-card-5"><img id="maya-img-5" alt="Maya image study"></div><figcaption id="maya-caption-5">study</figcaption></figure>
-                    <figure><div id="maya-card-6"><img id="maya-img-6" alt="Maya image study"></div><figcaption id="maya-caption-6">study</figcaption></figure>
-                    <figure><div id="maya-card-7"><img id="maya-img-7" alt="Maya image study"></div><figcaption id="maya-caption-7">study</figcaption></figure>
-                    <figure><div id="maya-card-8"><img id="maya-img-8" alt="Maya image study"></div><figcaption id="maya-caption-8">study</figcaption></figure>
-                    <figure><div id="maya-card-9"><img id="maya-img-9" alt="Maya image study"></div><figcaption id="maya-caption-9">study</figcaption></figure>
-                    <figure><div id="maya-card-10"><img id="maya-img-10" alt="Maya image study"></div><figcaption id="maya-caption-10">study</figcaption></figure>
-                    <figure><div id="maya-card-11"><img id="maya-img-11" alt="Maya image study"></div><figcaption id="maya-caption-11">study</figcaption></figure>
-                    <figure><div id="maya-card-12"><img id="maya-img-12" alt="Maya image study"></div><figcaption id="maya-caption-12">study</figcaption></figure>
+                    <figure><div id="maya-card-1"><img id="maya-img-1" alt="Maya image study"></div><figcaption id="maya-caption-1"></figcaption></figure>
+                    <figure><div id="maya-card-2"><img id="maya-img-2" alt="Maya image study"></div><figcaption id="maya-caption-2"></figcaption></figure>
+                    <figure><div id="maya-card-3"><img id="maya-img-3" alt="Maya image study"></div><figcaption id="maya-caption-3"></figcaption></figure>
+                    <figure><div id="maya-card-4"><img id="maya-img-4" alt="Maya image study"></div><figcaption id="maya-caption-4"></figcaption></figure>
+                    <figure><div id="maya-card-5"><img id="maya-img-5" alt="Maya image study"></div><figcaption id="maya-caption-5"></figcaption></figure>
+                    <figure><div id="maya-card-6"><img id="maya-img-6" alt="Maya image study"></div><figcaption id="maya-caption-6"></figcaption></figure>
+                    <figure><div id="maya-card-7"><img id="maya-img-7" alt="Maya image study"></div><figcaption id="maya-caption-7"></figcaption></figure>
+                    <figure><div id="maya-card-8"><img id="maya-img-8" alt="Maya image study"></div><figcaption id="maya-caption-8"></figcaption></figure>
+                    <figure><div id="maya-card-9"><img id="maya-img-9" alt="Maya image study"></div><figcaption id="maya-caption-9"></figcaption></figure>
+                    <figure><div id="maya-card-10"><img id="maya-img-10" alt="Maya image study"></div><figcaption id="maya-caption-10"></figcaption></figure>
+                    <figure><div id="maya-card-11"><img id="maya-img-11" alt="Maya image study"></div><figcaption id="maya-caption-11"></figcaption></figure>
+                    <figure><div id="maya-card-12"><img id="maya-img-12" alt="Maya image study"></div><figcaption id="maya-caption-12"></figcaption></figure>
                 </div>
 
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: black; line-height: 1.5; margin: 24px 0 0 12px; max-width: calc(100% - 12px);">
@@ -469,8 +469,6 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: black; line-height: 1.5; margin: 0 0 36px 12px; max-width: calc(100% - 12px);">
                     <p style="margin-top: 0;">A Latin script font maps a small alphabet onto sounds in a mostly linear sequence: letters become words by being placed one after another. Maya writing works differently. Classic Maya is logosyllabic: some signs stand for whole words or ideas, others stand for syllables, and they are composed into glyph blocks rather than simply typed in a straight line. The design problem is therefore not just drawing signs. It is teaching a font how signs combine.</p>
                 </div>
-
-                <p class="maya-generated-disclaimer">Generated sign studies are early visual prototypes for a digital sign system, not verified linguistic transcriptions or translations.</p>
             `,
 			scripts: ` 
 
