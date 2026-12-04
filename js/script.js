@@ -965,7 +965,7 @@ const radioStreams = {
     "1": "https://s107.radiolize.com:8000/radio.mp3",
     "2": "https://cashmereradio.out.airtime.pro/cashmereradio_b",
     "3": "https://20ft-radio.radiocult.fm/stream",
-    "4": "https://n09.radiojar.com/78cxy6wkxtzuv?1742491576=&rj-ttl=5&rj-tok=AAABlmp-uzoAGwSgsdWpww34qA",
+    "4": "https://stream.radioalhara.net/ra", // Radio Alhara, Bethlehem — official HTTPS stream (Radiojar endpoint retired 2026-12-04)
     "5": "https://www.muso.fm/api/proxy-stream?url=http%3A%2F%2F94.130.113.214%3A8000%2Fdubtechno",
     "6": "https://www.muso.fm/api/proxy-stream?url=http%3A%2F%2F94.130.113.214%3A8000%2Fschizoid",
     "7": "https://stream.zeno.fm/2uhuu5hvzqzuv",

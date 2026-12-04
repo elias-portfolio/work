@@ -126,17 +126,17 @@
       "station": "20ft Radio"
     },
     "4": {
-      "url": "https://stream.radiojar.com/78cxy6wkxtzuv",
-      "status": "failed",
+      "url": "https://stream.radioalhara.net/ra",
+      "status": "working",
       "station": "Radio Alhara",
-      "note": "HTTP 404 verified 2026-10-14; AVIVmedia.FM is configured as mobile runtime fallback.",
+      "note": "2026-12-04: the Radiojar endpoint (stream.radiojar.com/78cxy6wkxtzuv) now returns 404, so Radio Alhara was replaced at the source. stream.radioalhara.net/ra is the station's own HTTPS stream (found in radioalhara.net app bundle): HTTP 200 audio/mpeg, ICY name \"Radio alHara\", decodes 44.1 kHz stereo, CORS *. AVIVmedia.FM stays as backup and is still up.",
       "fallbacks": [
         {
           "url": "https://eliass-macbook-air.tail278fee.ts.net:8443/radio-proxy?url=http://176.9.7.145:8127/stream",
           "status": "working",
           "station": "AVIVmedia.FM",
           "location": "Tel Aviv",
-          "note": "Official station site links to equinox.shoutca.st:8127 and its playlist resolves to this HTTP audio stream. Verified 2026-10-14 direct origin and through 2AM HTTPS Funnel proxy: HTTP 200 audio/mpeg."
+          "note": "Verified 2026-12-04: origin http://176.9.7.145:8127/stream 200 audio/mpeg and 200 through the 2AM HTTPS Funnel proxy. Kept as backup only."
         }
       ]
     },
