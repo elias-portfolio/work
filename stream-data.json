@@ -300,10 +300,10 @@
     },
     "4": {
       "type": "youtube",
-      "id": "77akujLn4k8",
-      "title": "Western Wall (Jerusalem) LIVE — EarthCam",
-      "embed_url": "https://www.youtube.com/embed/77akujLn4k8?autoplay=1&mute=1&controls=0&loop=1&playlist=77akujLn4k8&vq=hd1080&enablejsapi=1",
-      "note": "2026-09-12: the worldcam.pl 'live' still turned out frozen since 2022-07-17 (last-modified header, max-age=31536000) — the slot showed a 4-year-old photo. Replaced with EarthCam Western Wall 24/7, promoted from this slot's own verified fallback. Verified 2026-09-12: yt-dlp resolves, proxy HLS 200. Fallbacks: fTaKsyMuP_M, 20O83PMr_GE (both verified live)."
+      "id": "LAo1ww3zkkQ",
+      "title": "EarthCam Live: Western Wall (Jerusalem, Israel)",
+      "embed_url": "https://www.youtube.com/embed/LAo1ww3zkkQ?autoplay=1&mute=1&controls=0&loop=1&playlist=LAo1ww3zkkQ&vq=hd1080&enablejsapi=1",
+      "note": "2026-12-04: primary 77akujLn4k8 and fallback fTaKsyMuP_M both ended ('This live stream recording is not available', yt-dlp 2026.08.19), so the 02:00 Tel Aviv background went black. Promoted LAo1ww3zkkQ. Verified 2026-12-04: yt-dlp resolves, proxy /stream/LAo1ww3zkkQ 200 with 6 segments, YouTube reports is_live. Fallbacks zp6LNSoq000 and zpHmA4YS5UM (both proxy 200 on 2026-12-04; AKGqd20ik_A rejected, its manifest fails the playlist fetch). NOT 20O83PMr_GE: it is now a finished VOD (3h51m, DASH only) and the proxy needs live HLS."
     },
     "5": {
       "type": "youtube",
@@ -505,15 +505,15 @@
     "4": [
       {
         "type": "youtube",
-        "id": "77akujLn4k8",
-        "title": "Jerusalem Western Wall live fallback",
-        "embed_url": "https://www.youtube.com/embed/77akujLn4k8?autoplay=1&mute=1&controls=0&loop=1&playlist=77akujLn4k8&vq=hd1080&enablejsapi=1"
+        "id": "zp6LNSoq000",
+        "title": "Western Wall, Temple Archaeological Park — live fallback",
+        "embed_url": "https://www.youtube.com/embed/zp6LNSoq000?autoplay=1&mute=1&controls=0&loop=1&playlist=zp6LNSoq000&vq=hd1080&enablejsapi=1"
       },
       {
         "type": "youtube",
-        "id": "fTaKsyMuP_M",
-        "title": "Jerusalem live prayer camera fallback",
-        "embed_url": "https://www.youtube.com/embed/fTaKsyMuP_M?autoplay=1&mute=1&controls=0&loop=1&playlist=fTaKsyMuP_M&vq=hd1080&enablejsapi=1"
+        "id": "zpHmA4YS5UM",
+        "title": "24/7 live from Jerusalem, Israel — alternate fallback",
+        "embed_url": "https://www.youtube.com/embed/zpHmA4YS5UM?autoplay=1&mute=1&controls=0&loop=1&playlist=zpHmA4YS5UM&vq=hd1080&enablejsapi=1"
       }
     ],
     "-9": [
