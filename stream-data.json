@@ -129,7 +129,7 @@
       "url": "https://stream.radioalhara.net/ra",
       "status": "working",
       "station": "Radio Alhara",
-      "note": "2026-12-04: the Radiojar endpoint (stream.radiojar.com/78cxy6wkxtzuv) now returns 404, so Radio Alhara was replaced at the source. stream.radioalhara.net/ra is the station's own HTTPS stream (found in radioalhara.net app bundle): HTTP 200 audio/mpeg, ICY name \"Radio alHara\", decodes 44.1 kHz stereo, CORS *. AVIVmedia.FM stays as backup and is still up.",
+      "note": "2026-12-04: Radiojar-endpointen (stream.radiojar.com/78cxy6wkxtzuv) ger 404 och har ersatts i alla fyra tabellerna. Primär: stationens egen HTTPS-ström stream.radioalhara.net/ra (HTTP 200 audio/mpeg, ICY \"Radio alHara\", 44,1 kHz stereo, CORS *). AVIVmedia.FM (http://176.9.7.145:8127/stream, Tel Aviv) är nu fallback i audioFallbackStreams i både 2amtext.html och radiomp3.html; verifierad 2026-12-04 både mot origin och genom Funnel-proxyn (200 audio/mpeg).",
       "fallbacks": [
         {
           "url": "https://eliass-macbook-air.tail278fee.ts.net:8443/radio-proxy?url=http://176.9.7.145:8127/stream",
