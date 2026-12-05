@@ -726,19 +726,19 @@
 
         function openFlamingoGame() {
             const active = state.activeClue, roster = players.getSeats();
-            let settled = false;
+            // Varje avslutad Zatacka-runda gör upp för sig: spelas ronden om får man betta igen.
             disposeMini = window.openQuizZatacka({players:roster,
                 onResult(deltas) {
-                    if (settled || !disposeMini || state.activeClue !== active || !Array.isArray(deltas) || deltas.length !== roster.length || !deltas.every(Number.isSafeInteger)) return;
-                    settled = true;
+                    if (!disposeMini || state.activeClue !== active || !Array.isArray(deltas) || deltas.length !== roster.length || !deltas.every(Number.isSafeInteger)) return null;
                     deltas.forEach((delta,i) => players.addAt(i,delta)); updateStats();
+                    return players.getSeats().map(seat => seat.score);
                 },
                 onClose() {
                     if (!disposeMini) return;
                     disposeMini = null;
                     if (state.activeClue !== active || !root.isConnected) return;
                     state.activeClue = null; state.animating = false;
-                    players.rotate(); updateStats();
+                    updateStats();
                 }
             });
         }
@@ -983,7 +983,6 @@
                 state.activeWager = 0;
                 state.answerRevealed = false;
                 state.animating = false;
-                players.rotate();
                 updateStats();
             };
 
@@ -1177,6 +1176,7 @@
                 return;
             }
             if (disposeMini || players.handleKey(event) || music?.handleKey(event) || contest.handleKey(event) || buzzer.handleKey(event)) return;
+            if (event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
             if (event.target?.closest?.('dialog[open]')) return;
             if (!state.activeClue) {
                 if ((event.key === 'r' || event.key === 'R') && !event.metaKey && !event.ctrlKey) {

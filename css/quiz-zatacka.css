@@ -386,6 +386,10 @@
   font-size: 1.25rem;
 }
 
+.qz-result [data-qz-role="again"] {
+  margin-top: 11px;
+}
+
 .qz-result-rows {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

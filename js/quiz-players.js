@@ -18,7 +18,7 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
     const makeSeat = i => ({name: `Spelare ${i+1}`, score: 0, buzzSound: i+1, avatar:i % avatars.length,
         left: `Key${defaults[i][0]}`, right: `Key${defaults[i][1]}`,
         leftLabel: defaults[i][0], rightLabel: defaults[i][1]});
-    let seats = [makeSeat(0)], current = 0, draft = [], capture = null;
+    let seats = [makeSeat(0)], current = 0, draft = [], capture = null, editing = -1;
     function node(tag, text) {return Object.assign(document.createElement(tag), {textContent: text || ''});}
     const button = (text, click) => {
         const b = node('button', text); b.type = 'button'; b.addEventListener('click', click); return b;
@@ -49,7 +49,9 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
                 const wrap=node('div'); wrap.className='qp-token';
                 const anchor=button('', e => {
                     if (e.detail && t.dragged) {t.dragged=false;return;}
-                    expanded=expanded===i?-1:i; syncTokens();
+                    // Klick på gubben ger den spelaren ordet: ingen automatisk turordning.
+                    current=i;
+                    expanded=expanded===i?-1:i; refresh();
                 });
                 const info=node('span'); info.className='qp-token-info'; info.id=`qp-seat-info-${i}`;
                 const img=avatarImage(seat.avatar); img.draggable=false;
@@ -84,12 +86,44 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
     }
     function refresh() {
         setup.disabled = !canConfigure();
+        renderScores();
+        syncTokens();
+    }
+    // Poängen går att skriva in för hand: klicka siffran och skriv talet.
+    function renderScores() {
+        if (editing >= 0) return; // det öppna fältet behåller det man skriver
         scoreList.replaceChildren(...seats.map((s,i) => {
-            const pill=node('span',`${i+1}. ${s.name}: ${s.score}`);
-            if (i===current) pill.className='qp-active';
+            const pill=button(`${i+1}. ${s.name}: ${s.score}`, () => editScore(i));
+            pill.className='qp-score-pill';pill.title='Klicka för att skriva in poängen';
+            if (i===current) pill.classList.add('qp-active');
             return pill;
         }));
-        syncTokens();
+    }
+    function editScore(i) {
+        if (!seats[i]) return;
+        closeScoreEdit(true);                                  // avsluta ett öppet fält först
+        const pill=scoreList.children[i]; if(!pill) return;
+        editing=i;
+        const input=node('input');
+        input.type='number';input.step='1';input.inputMode='numeric';input.className='qp-score-input';
+        input.value=String(seats[i].score);
+        input.setAttribute('aria-label',`Poäng för ${seats[i].name}`);
+        input.addEventListener('keydown', e => {
+            e.stopPropagation();
+            if (e.key==='Enter') {e.preventDefault();closeScoreEdit(true);}
+            else if (e.key==='Escape') {e.preventDefault();closeScoreEdit(false);}
+        });
+        input.addEventListener('blur', () => closeScoreEdit(true));
+        pill.replaceWith(input);
+        input.focus();input.select();
+    }
+    function closeScoreEdit(save) {
+        const input=editing>=0 ? scoreList.querySelector('.qp-score-input') : null;
+        if (!input) {editing=-1;return;}
+        const index=editing, raw=input.value.trim(), value=Number(raw);
+        editing=-1;
+        if (save && /^-?\d+$/.test(raw) && Number.isSafeInteger(value)) seats[index].score=value;
+        refresh();
     }
     function openSetup() {
         if (!canConfigure()) return;
@@ -150,7 +184,7 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         const chosen=draft.slice(0,Number(count.value));
         const keys=chosen.flatMap(s=>[s.left,s.right]);
         if(new Set(keys).size!==keys.length) {message.textContent='Varje tangent får bara användas en gång.';return;}
-        seats=chosen.map((s,i)=>({...s,name:s.name.trim() || `Spelare ${i+1}`,score:0}));current=0;dlg.close();refresh();
+        seats=chosen.map((s,i)=>({...s,name:s.name.trim() || `Spelare ${i+1}`,score:0}));current=0;editing=-1;dlg.close();refresh();
     }
     votes.hidden=true;refresh();
     function addAt(index, delta) {
@@ -159,7 +193,9 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
     return {
         get count(){return seats.length;},get currentIndex(){return current;},get currentName(){return seats[current].name;},get currentScore(){return seats[current].score;},
         playBuzz(index){if(seats[index]) buzz(seats[index].buzzSound);},getSeats:()=>seats.map(s=>({...s})),addAt,add(delta){addAt(current,delta);},
-        rotate(){current=(current+1)%seats.length;refresh();},resetScores(){seats.forEach(s=>s.score=0);current=0;refresh();},
+        setScore(index,value){if(seats[index] && Number.isSafeInteger(value)){seats[index].score=value;refresh();}},
+        setCurrent(index){if(seats[index]){current=index;refresh();}},
+        rotate(){current=(current+1)%seats.length;refresh();},resetScores(){seats.forEach(s=>s.score=0);current=0;editing=-1;refresh();},
         finishRapid(perfect){perfect.forEach((yes,i)=>{if(yes)addAt(i,50);});},closeVote(){votes.hidden=true;},refresh,handleKey
     };
 };

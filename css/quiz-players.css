@@ -4,6 +4,9 @@
 .quiz-player-bar button:disabled { color:#adb2c3; cursor:default; }
 .qp-scores { display:flex; flex-wrap:wrap; gap:.25rem .75rem; min-width:0; }
 .qp-scores span { overflow-wrap:anywhere; }
+.qp-scores .qp-score-pill { overflow-wrap:anywhere; border-color:transparent; background:transparent; padding:.1rem .25rem; text-align:left; }
+.qp-scores .qp-score-pill:hover { border-color:#a5b0de; background:#17214b; }
+.qp-score-input { box-sizing:border-box; width:5.5rem; color:#111; background:#fff; border:1px solid #ffcb67; border-radius:3px; padding:.1rem .3rem; }
 .qp-active { color:#ffcb67; font-weight:bold; }
 .jeopardy-shell--fullscreen { flex-direction:column; }
 .jeopardy-shell--fullscreen .quiz-player-bar { flex:none; }

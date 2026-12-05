@@ -187,6 +187,7 @@
         <section class="qz-result" data-qz-role="result" aria-live="polite" hidden>
           <h3 data-qz-role="result-title"></h3>
           <div class="qz-result-rows" data-qz-role="result-rows"></div>
+          <button type="button" class="qz-primary" data-qz-role="again" hidden>Spela igen – nya insatser</button>
         </section>
         <footer class="qz-footer">
           <span>Håll vänster/höger för att svänga. Vägg och alla spår ger krasch.</span>
@@ -209,6 +210,7 @@
     const resultPanel = dialog.querySelector('[data-qz-role="result"]');
     const resultTitle = dialog.querySelector('[data-qz-role="result-title"]');
     const resultRows = dialog.querySelector('[data-qz-role="result-rows"]');
+    const againButton = dialog.querySelector('[data-qz-role="again"]');
     const touchButtons = [];
 
     function listenGlobal(target, type, handler, options) {
@@ -262,6 +264,7 @@
         controls.textContent = keyLabel(player.left) + ' / ' + keyLabel(player.right);
         card.append(wagerLabel, controls);
         player.input = input;
+        player.wagerText = wagerText;
         player.maximum = maximum;
         player.bet = Math.min(100, maximum);
       }
@@ -615,17 +618,52 @@
         resultRows.appendChild(row);
       });
       resultPanel.hidden = false;
+      againButton.hidden = false;
       startButton.hidden = true;
       setPhase('result', solo
         ? 'Träningsrundan är klar. Inga poäng avräknades.'
         : winner ? 'Ronden är avgjord. Resultatet är registrerat.' : 'Alla återstående spelare kraschade samtidigt. Noll avräkning.');
       draw();
       resultPanel.scrollIntoView({ block: 'nearest' });
-      closeButton.focus({ preventScroll: true });
+      againButton.focus({ preventScroll: true });
       if (!resultSent) {
         resultSent = true;
-        try { onResult(resultDeltas.slice()); } catch (error) { console.error('Quiz-Zatacka onResult:', error); }
+        try {
+          // Lead svarar med de nya poängen, så nästa runda får rätt insatstak.
+          const next = onResult(resultDeltas.slice());
+          if (Array.isArray(next)) {
+            next.forEach(function (score, index) {
+              if (players[index] && Number.isFinite(score)) players[index].score = Math.max(0, Math.floor(score));
+            });
+          }
+        } catch (error) { console.error('Quiz-Zatacka onResult:', error); }
       }
+    }
+
+    function replayRound() {
+      if (phase !== 'result' || disposed) return;
+      resultPanel.hidden = true;
+      againButton.hidden = true;
+      resultDeltas = null;
+      resultSent = false;
+      players.forEach(function (player) {
+        if (!player.input) return;
+        const maximum = Math.max(0, player.score);
+        player.maximum = maximum;
+        player.input.max = String(maximum);
+        player.input.disabled = false;
+        player.input.value = String(Math.min(100, maximum));
+        player.input.setAttribute('aria-invalid', 'false');
+        if (player.wagerText) player.wagerText.textContent = 'Insats (0–' + maximum + ')';
+      });
+      startButton.hidden = false;
+      startButton.disabled = false;
+      setPhase('setup', solo
+        ? 'Ny träningsrunda. Starta när du är redo.'
+        : 'Nya insatser: ändra vid behov och lås för nästa runda.');
+      initializeRound();
+      players.forEach(function (player) { setPlayerState(player, 'Redo', 'ready'); });
+      startButton.focus({ preventScroll: true });
     }
 
     function updateCountdown(now) {
@@ -770,6 +808,7 @@
     }
 
     startButton.addEventListener('click', startRound, { signal: localEvents.signal });
+    againButton.addEventListener('click', replayRound, { signal: localEvents.signal });
     closeButton.addEventListener('click', dispose, { signal: localEvents.signal });
     resumeButton.addEventListener('click', resumeRound, { signal: localEvents.signal });
     dialog.addEventListener('cancel', function (event) {
