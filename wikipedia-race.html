@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Wikipedia Race · från start till mål på tid</title>
+<style>
+  :root {
+    --ink: #111;
+    --muted: #767676;
+    --line: #e4e4e4;
+    --link: #3366cc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 22px 16px 70px; }
+  h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; margin: 10px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; }
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    border: 1.5px solid #111; background: #fff; color: #111;
+    padding: 10px 18px; font-weight: 600; border-radius: 3px;
+  }
+  .btn:hover { background: #111; color: #fff; }
+  .btn.primary { background: #111; color: #fff; }
+  .btn.primary:hover { background: #333; border-color: #333; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn:disabled:hover { background: #fff; color: #111; }
+  .btn.primary:disabled:hover { background: #111; color: #fff; }
+  .btn.small { padding: 6px 12px; font-size: 13px; font-weight: 500; }
+  .lbl { display: block; font-size: 11px; letter-spacing: 1.2px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+
+  /* ---- setup ---- */
+  .setup-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; }
+  .setup-row .pl-label { font-weight: 700; font-size: 15px; }
+  .stepper { display: flex; align-items: center; border: 1.5px solid #111; border-radius: 3px; }
+  .stepper button { border: 0; background: #fff; font-size: 18px; width: 38px; height: 36px; }
+  .stepper button:hover { background: #111; color: #fff; }
+  .stepper span { min-width: 40px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 4px; max-width: 560px; }
+  #names input {
+    font: inherit; padding: 9px 12px; border: 1.5px solid #ccc; border-radius: 3px; width: 100%;
+  }
+  #names input:focus { outline: none; border-color: #111; }
+  @media (max-width: 560px) { #names { grid-template-columns: 1fr; } }
+  .rules {
+    max-width: 560px; border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px 16px; font-size: 13.5px; color: #444; line-height: 1.55; margin: 16px 0 22px;
+  }
+  .rules strong { color: #111; }
+
+  /* ---- turn intro ---- */
+  .turn-idx { color: var(--muted); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+  .route-card { display: flex; align-items: stretch; gap: 14px; margin: 22px 0; flex-wrap: wrap; }
+  .route-card .box { flex: 1 1 220px; border: 1.5px solid #111; border-radius: 4px; padding: 14px 16px; }
+  .route-card .arrow { align-self: center; font-size: 26px; font-weight: 300; color: var(--muted); }
+  .route-card .val { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .hint { color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 560px; }
+  .intro-actions { margin: 24px 0 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .status-line { color: var(--muted); font-size: 13.5px; margin-top: 14px; min-height: 18px; }
+
+  /* ---- play ---- */
+  .hud {
+    position: sticky; top: 0; z-index: 20; background: #fff;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 12px 0; margin-bottom: 10px;
+  }
+  .hud-target { font-size: 14px; }
+  .hud-target strong { font-size: 16px; }
+  .hud-time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+  .hud-clicks { color: var(--muted); font-size: 13.5px; margin-left: 10px; }
+  .crumbs {
+    font-size: 12.5px; color: var(--muted); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; margin: 4px 0 16px; direction: rtl; text-align: left;
+  }
+  .crumbs b { color: #111; font-weight: 600; }
+  .start-note { font-size: 12.5px; color: var(--muted); font-style: italic; margin: 0 0 10px; }
+
+  /* article */
+  .wiki-article { line-height: 1.6; font-size: 16px; max-width: 820px; }
+  .wiki-article p { margin: 0 0 1em; }
+  .wiki-article h2, .wiki-article h3, .wiki-article h4 { margin: 1.5em 0 .5em; line-height: 1.25; }
+  .wiki-article h2 { font-size: 1.4em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .wiki-article h3 { font-size: 1.15em; }
+  .wiki-article a { color: var(--link); }
+  .wiki-article a:hover { text-decoration: underline; }
+  .wiki-article a.new { color: #ba0000; }
+  .wiki-article img { max-width: 100%; height: auto; }
+  .wiki-article ul, .wiki-article ol { margin: 0 0 1em 1.6em; padding: 0; }
+  .wiki-article li { margin-bottom: .25em; }
+  .wiki-article blockquote { margin: 0 0 1em 1em; color: #444; border-left: 3px solid var(--line); padding-left: .8em; }
+  .wiki-article table { max-width: 100%; display: block; overflow-x: auto; }
+  .wiki-article .infobox, .wiki-article figure[typeof*="Thumb"] { max-width: 320px; }
+  .wiki-article .mw-editsection { display: none; }
+  .wiki-article sup.reference { font-size: .72em; }
+  .wiki-article .navbox { font-size: .88em; }
+  .wiki-article .mbox-small, .wiki-article .metadata { font-size: .88em; }
+  .loading { color: var(--muted); padding: 30px 0; }
+  .art-error { border: 1px solid #ba0000; border-radius: 4px; padding: 16px; margin: 20px 0; }
+  .art-error p { margin: 0 0 12px; }
+
+  /* goal overlay */
+  #goal-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,.96); z-index: 50;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px;
+  }
+  #goal-overlay .card { max-width: 420px; }
+  #goal-overlay .big { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin: 0 0 8px; }
+  #goal-overlay .stats { font-size: 19px; font-weight: 600; margin: 0 0 26px; }
+
+  /* results */
+  table.res { border-collapse: collapse; width: 100%; max-width: 560px; margin: 8px 0 24px; }
+  table.res th { text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 8px 12px 8px 0; border-bottom: 1.5px solid #111; }
+  table.res td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  table.res td.num { font-variant-numeric: tabular-nums; }
+  table.res tr.winner td { font-weight: 700; }
+  table.res .rank { color: var(--muted); font-variant-numeric: tabular-nums; width: 30px; }
+  .winner-line { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+  .results-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* toast */
+  #toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: #111; color: #fff; padding: 10px 16px; border-radius: 4px;
+    font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+    max-width: 88vw; z-index: 60;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer.note { margin-top: 40px; font-size: 12px; color: var(--muted); }
+  footer.note a { color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ SETUP ============ -->
+  <section id="screen-setup">
+    <h1>Wikipedia Race</h1>
+    <p class="sub">Klicka dig från startartikeln till målartikeln &mdash; enbart via länkar i artiklarna. Samma bana för alla, en spelare i taget.</p>
+
+    <div class="setup-row">
+      <span class="pl-label">Antal spelare</span>
+      <div class="stepper">
+        <button type="button" id="pl-minus" aria-label="Färre spelare">&minus;</button>
+        <span id="pl-count">2</span>
+        <button type="button" id="pl-plus" aria-label="Fler spelare">+</button>
+      </div>
+    </div>
+
+    <div id="names"></div>
+
+    <div class="rules">
+      <strong>Så funkar det:</strong> alla får samma start och mål. Spelarna kör en i taget, i turordning.
+      Klockan startar vid ditt första klick och stannar när du når målartikeln.
+      Snabbast tid vinner &mdash; vid exakt samma tid vinner färre klick. Gav du upp räknas inte rundan.
+    </div>
+
+    <button type="button" id="btn-start" class="btn primary">Starta spelet</button>
+    <p class="status-line" id="setup-status"></p>
+  </section>
+
+  <!-- ============ TURN INTRO ============ -->
+  <section id="screen-turn" hidden>
+    <p class="turn-idx">Spelare <span id="turn-num">1</span> av <span id="turn-total">2</span></p>
+    <h1 id="turn-name">Spelare</h1>
+    <div class="route-card">
+      <div class="box"><span class="lbl">Start</span><span class="val" id="turn-start"></span></div>
+      <div class="arrow">&rarr;</div>
+      <div class="box"><span class="lbl">Mål</span><span class="val" id="turn-target"></span></div>
+    </div>
+    <p class="hint">Klockan startar vid ditt första klick. Ta dig till målartikeln genom att klicka på länkar inne i artiklarna &mdash; inga sökningar, inga externa länkar.</p>
+    <div class="intro-actions">
+      <button type="button" id="btn-begin" class="btn primary">Jag är redo</button>
+    </div>
+    <p class="status-line" id="turn-status"></p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" hidden>
+    <div class="hud">
+      <div class="hud-target"><span class="lbl" style="margin:0">Mål</span><strong id="hud-target"></strong></div>
+      <div><span class="hud-time" id="hud-time">0:00.0</span><span class="hud-clicks" id="hud-clicks">0 klick</span></div>
+      <button type="button" id="btn-giveup" class="btn small">Ge upp</button>
+    </div>
+    <p class="start-note" id="start-note">Klockan startar vid ditt första klick.</p>
+    <div class="crumbs" id="crumbs"></div>
+    <div id="article" class="wiki-article"><p class="loading">Laddar artikel&hellip;</p></div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="screen-results" hidden>
+    <h1>Resultat</h1>
+    <p class="sub" id="res-route"></p>
+    <p class="winner-line" id="res-winner"></p>
+    <table class="res"><thead><tr><th></th><th>Spelare</th><th>Tid</th><th>Klick</th></tr></thead><tbody id="res-body"></tbody></table>
+    <div class="results-actions">
+      <button type="button" id="btn-again" class="btn primary">Nytt spel &mdash; samma spelare</button>
+      <button type="button" id="btn-setup" class="btn">Ändra spelare</button>
+    </div>
+  </section>
+
+  <footer class="note">Artiklar från <a href="https://sv.wikipedia.org" target="_blank" rel="noopener">sv.wikipedia.org</a> (CC BY-SA). Byggd av Doktor Glass.</footer>
+</div>
+
+<!-- goal overlay -->
+<div id="goal-overlay" hidden>
+  <div class="card">
+    <p class="big">Mål nått</p>
+    <p class="stats" id="goal-stats"></p>
+    <button type="button" id="btn-goal-next" class="btn primary">Fortsätt</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<noscript><p style="padding:20px">Spelet kräver JavaScript.</p></noscript>
+
+<script>
+(function () {
+'use strict';
+
+var API = 'https://sv.wikipedia.org/w/api.php';
+
+/* Curated pool of well-known sv.wikipedia articles (all verified to exist) */
+var POOL = [
+'Sverige','Stockholm','Göteborg','Malmö','Norge','Danmark','Finland','Island','Tyskland','Frankrike','Spanien','Italien','Storbritannien','Ryssland','Kina','Japan','Indien','Brasilien','Argentina','Egypten','Kanada','Australien','Mexiko',
+'Alfred Nobel','Carl von Linné','Anders Celsius','Albert Einstein','Marie Curie','Isaac Newton','Charles Darwin','Astrid Lindgren','Ingmar Bergman','Greta Garbo','Avicii','Bob Dylan','Wolfgang Amadeus Mozart','Ludwig van Beethoven','Pablo Picasso','Leonardo da Vinci','Vincent van Gogh','Winston Churchill','Mahatma Gandhi','Elvis Presley','Michael Jackson','Beyoncé','Taylor Swift','Zlatan Ibrahimović','Pippi Långstrump',
+'Kaffe','Te','Öl','Vin','Whisky','Choklad','Pizza','Pasta','Sushi','Banan','Äpple','Potatis','Tomat','Bröd','Ost',
+'Fotboll','Ishockey','Tennis','Golf','Basket','Skidskytte','Friidrott','Formel 1','Olympiska sommarspelen','Schack','Poker',
+'Solen','Månen','Jorden','Mars (planet)','Solsystemet','Universum','Svart hål','Vintergatan','Vulkan','Jordbävning','Tsunami','Elefant','Lejon','Tiger','Hajar','Örnar','Pingviner','Katt','Hund','Häst',
+'Internet','Webben','Dator','Mobiltelefon','Spotify','Ikea','H&M','Nokia','Google','Facebook','Wikipedia','Bitcoin','Elbil','Tåg','Flygplan','Cykel','Fika','Systembolaget','Allemansrätten','Jul','Midsommar','Halloween'
+];
+
+/* ---------- state ---------- */
+var players = [];          // [{name}]
+var results = [];          // [{name, timeMs|null, clicks, dnf}]
+var startTitle = null, targetTitle = null;
+var cur = 0;               // current player index
+var timerStart = null, timerRaf = null;
+var clicks = 0, path = [], currentTitle = null;
+var startArt = null;       // preloaded {title, html} for the game's start page
+var navToken = 0, toastTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function norm(t) { return t.replace(/_/g, ' ').toLowerCase().trim(); }
+function show(id) {
+  ['screen-setup','screen-turn','screen-play','screen-results'].forEach(function (s) { $(s).hidden = (s !== id); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- api ---------- */
+function api(params) {
+  var url = API + '?' + new URLSearchParams(Object.assign({ format: 'json', origin: '*' }, params)).toString();
+  return fetch(url, { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+function resolveTitle(title) {
+  return api({ action: 'query', titles: title, redirects: '1' }).then(function (d) {
+    var p = d.query && d.query.pages && d.query.pages[0];
+    if (!p || p.missing !== undefined) throw new Error('missing');
+    return p.title;
+  });
+}
+function fetchArticle(title) {
+  return api({
+    action: 'parse', page: title, redirects: '1', prop: 'text',
+    formatversion: '2', disablelimitreport: '1', disableeditsection: '1'
+  }).then(function (d) {
+    if (d.error) throw new Error(d.error.info || 'API-fel');
+    return { title: d.parse.title, html: d.parse.text };
+  });
+}
+
+/* ---------- toast ---------- */
+function toast(msg) {
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+}
+
+/* ---------- pair rolling ---------- */
+function pickFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rollPair() {
+  var tries = 0;
+  function attempt() {
+    tries++;
+    var a = pickFrom(POOL), b = pickFrom(POOL);
+    if (norm(a) === norm(b) || tries > 15) return Promise.reject(new Error('Slumpningen misslyckades.'));
+    return Promise.all([resolveTitle(a), resolveTitle(b)]).then(function (r) {
+      if (norm(r[0]) === norm(r[1])) return attempt();
+      return { start: r[0], target: r[1] };
+    });
+  }
+  return attempt();
+}
+
+/* ---------- timer ---------- */
+function fmt(ms) {
+  var s = ms / 1000;
+  var m = Math.floor(s / 60);
+  var rest = s - m * 60;
+  return m + ':' + (rest < 10 ? '0' : '') + rest.toFixed(1);
+}
+function tick() {
+  $('hud-time').textContent = fmt(performance.now() - timerStart);
+  timerRaf = requestAnimationFrame(tick);
+}
+function stopTimer() { cancelAnimationFrame(timerRaf); }
+
+/* ---------- link handling ---------- */
+function titleFromHref(href) {
+  if (!href) return null;
+  if (href.charAt(0) === '#') return null; // anchor inside page
+  var rel = href.match(/^\/wiki\/([^#?]+)/);
+  var raw;
+  if (rel) {
+    raw = rel[1];
+  } else {
+    var abs = href.match(/^(?:https?:)?\/\/([^\/]+)\/wiki\/([^#?]+)/);
+    if (!abs) return null;
+    if (abs[1] !== 'sv.wikipedia.org') return 'external';
+    raw = abs[2];
+  }
+  var t;
+  try { t = decodeURIComponent(raw); } catch (e) { return null; }
+  t = t.replace(/_/g, ' ').trim();
+  if (!t || t.indexOf(':') !== -1) return null; // namespaces blocked
+  return t;
+}
+
+/* ---------- article rendering ---------- */
+function renderArticle(art) {
+  var el = $('article');
+  el.innerHTML = art.html;
+  var edits = el.querySelectorAll('.mw-editsection');
+  for (var i = 0; i < edits.length; i++) edits[i].parentNode.removeChild(edits[i]);
+  currentTitle = art.title;
+  renderCrumbs();
+  window.scrollTo(0, 0);
+}
+function renderCrumbs() {
+  var parts = path.map(function (t, i) {
+    return (i === path.length - 1) ? '<b>' + esc(t) + '</b>' : esc(t);
+  });
+  $('crumbs').innerHTML = parts.join(' &rarr; ');
+}
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function navigateTo(title) {
+  var token = ++navToken;
+  $('article').innerHTML = '<p class="loading">Laddar artikel&hellip;</p>';
+  fetchArticle(title).then(function (art) {
+    if (token !== navToken) return;
+    renderArticle(art);
+    path.push(art.title);
+    renderCrumbs();
+    if (norm(art.title) === norm(targetTitle)) finishRun();
+  }).catch(function (err) {
+    if (token !== navToken) return;
+    var box = document.createElement('div');
+    box.className = 'art-error';
+    box.innerHTML = '<strong>Kunde inte ladda &quot;' + esc(title) + '&quot;.</strong><p>' + esc(String(err.message || err)) + '</p>';
+    var btn = document.createElement('button');
+    btn.className = 'btn small';
+    btn.textContent = 'Försök igen';
+    btn.addEventListener('click', function () { navigateTo(title); });
+    box.appendChild(btn);
+    $('article').innerHTML = '';
+    $('article').appendChild(box);
+  });
+}
+
+$('article').addEventListener('click', function (e) {
+  var a = e.target.closest('a');
+  if (!a) return;
+  var href = a.getAttribute('href');
+  if (href && href.charAt(0) === '#') return; // let anchors scroll
+  e.preventDefault();
+  var t = titleFromHref(href);
+  if (!t) return;                             // self-link / no target
+  if (t === 'external') { toast('Endast länkar inom svenska Wikipedia räknas.'); return; }
+  if (currentTitle && norm(t) === norm(currentTitle)) { toast('Du är redan där.'); return; }
+  if (timerStart === null) { timerStart = performance.now(); tick(); $('start-note').hidden = true; }
+  clicks++;
+  $('hud-clicks').textContent = clicks + (clicks === 1 ? ' klick' : ' klick');
+  navigateTo(t);
+});
+
+/* ---------- game flow ---------- */
+function collectPlayers() {
+  var inputs = $('names').querySelectorAll('input');
+  var list = [];
+  for (var i = 0; i < inputs.length; i++) {
+    list.push({ name: inputs[i].value.trim() || ('Spelare ' + (i + 1)) });
+  }
+  return list;
+}
+
+function startGame() {
+  $('btn-start').disabled = true;
+  $('setup-status').textContent = 'Slumpar bana…';
+  rollPair().then(function (pair) {
+    players = collectPlayers();
+    results = players.map(function (p) { return { name: p.name, timeMs: null, clicks: 0, dnf: false }; });
+    startTitle = pair.start;
+    targetTitle = pair.target;
+    startArt = null;
+    cur = 0;
+    $('btn-start').disabled = false;
+    $('setup-status').textContent = '';
+    showTurn(0);
+  }).catch(function (err) {
+    $('btn-start').disabled = false;
+    $('setup-status').textContent = String(err.message || err);
+  });
+}
+
+function preloadStart() {
+  if (!startArt) {
+    startArt = fetchArticle(startTitle).catch(function (err) { startArt = null; throw err; });
+  }
+  return startArt;
+}
+
+function showTurn(i) {
+  cur = i;
+  $('turn-num').textContent = (i + 1);
+  $('turn-total').textContent = players.length;
+  $('turn-name').textContent = players[i].name;
+  $('turn-start').textContent = startTitle;
+  $('turn-target').textContent = targetTitle;
+  $('turn-status').textContent = 'Förbereder startartikeln…';
+  preloadStart().then(function () {
+    $('turn-status').textContent = 'Startartikeln är laddad och väntar.';
+  }).catch(function () {
+    $('turn-status').textContent = '';
+  });
+  show('screen-turn');
+}
+
+function beginTurn() {
+  $('btn-begin').disabled = true;
+  preloadStart().then(function (art) {
+    $('btn-begin').disabled = false;
+    timerStart = null; stopTimer(); clicks = 0; path = []; navToken++;
+    $('hud-time').textContent = '0:00.0';
+    $('hud-clicks').textContent = '0 klick';
+    $('hud-target').textContent = targetTitle;
+    $('start-note').hidden = false;
+    show('screen-play');
+    renderArticle(art);
+    path.push(art.title);
+    renderCrumbs();
+  }).catch(function (err) {
+    $('btn-begin').disabled = false;
+    $('turn-status').textContent = 'Kunde inte ladda startartikeln: ' + String(err.message || err) + ' — försök igen.';
+  });
+}
+
+function finishRun() {
+  stopTimer();
+  var ms = timerStart !== null ? (performance.now() - timerStart) : 0;
+  results[cur] = { name: players[cur].name, timeMs: ms, clicks: clicks, dnf: false };
+  $('goal-stats').textContent = fmt(ms) + ' · ' + clicks + (clicks === 1 ? ' klick' : ' klick');
+  $('goal-overlay').hidden = false;
+}
+
+function giveUp() {
+  if (!window.confirm('Avsluta din runda? Tiden sparas inte.')) return;
+  stopTimer();
+  results[cur] = { name: players[cur].name, timeMs: null, clicks: clicks, dnf: true };
+  nextTurnOrResults();
+}
+
+function nextTurnOrResults() {
+  $('goal-overlay').hidden = true;
+  if (cur + 1 < players.length) showTurn(cur + 1);
+  else showResults();
+}
+
+function showResults() {
+  $('res-route').textContent = startTitle + ' → ' + targetTitle;
+  var rows = results.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+    if (a.r.dnf && b.r.dnf) return 0;
+    if (a.r.dnf) return 1;
+    if (b.r.dnf) return -1;
+    return (a.r.timeMs - b.r.timeMs) || (a.r.clicks - b.r.clicks);
+  });
+  var body = $('res-body');
+  body.innerHTML = '';
+  rows.forEach(function (row, idx) {
+    var tr = document.createElement('tr');
+    if (idx === 0 && !row.r.dnf) tr.className = 'winner';
+    tr.innerHTML =
+      '<td class="rank">' + (idx + 1) + '</td>' +
+      '<td>' + esc(row.r.name) + '</td>' +
+      '<td class="num">' + (row.r.dnf ? '— gav upp —' : fmt(row.r.timeMs)) + '</td>' +
+      '<td class="num">' + row.r.clicks + '</td>';
+    body.appendChild(tr);
+  });
+  var winner = rows[0] && !rows[0].r.dnf ? rows[0].r : null;
+  $('res-winner').textContent = winner
+    ? '🏆 ' + winner.name + ' vann på ' + fmt(winner.timeMs) + ' med ' + winner.clicks + ' klick.'
+    : 'Ingen nådde målet den här omgången.';
+  show('screen-results');
+}
+
+/* ---------- setup ui ---------- */
+function renderNameInputs() {
+  var n = parseInt($('pl-count').textContent, 10);
+  var old = $('names').querySelectorAll('input');
+  var vals = [];
+  for (var i = 0; i < old.length; i++) vals.push(old[i].value);
+  var box = $('names');
+  box.innerHTML = '';
+  for (var j = 0; j < n; j++) {
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Spelare ' + (j + 1);
+    inp.value = vals[j] !== undefined ? vals[j] : '';
+    inp.setAttribute('aria-label', 'Namn för spelare ' + (j + 1));
+    box.appendChild(inp);
+  }
+}
+
+$('pl-minus').addEventListener('click', function () {
+  var n = Math.max(1, parseInt($('pl-count').textContent, 10) - 1);
+  $('pl-count').textContent = n; renderNameInputs();
+});
+$('pl-plus').addEventListener('click', function () {
+  var n = Math.min(8, parseInt($('pl-count').textContent, 10) + 1);
+  $('pl-count').textContent = n; renderNameInputs();
+});
+$('btn-start').addEventListener('click', startGame);
+$('btn-begin').addEventListener('click', beginTurn);
+$('btn-giveup').addEventListener('click', giveUp);
+$('btn-goal-next').addEventListener('click', nextTurnOrResults);
+$('btn-again').addEventListener('click', function () {
+  rollPair().then(function (pair) {
+    startTitle = pair.start; targetTitle = pair.target; startArt = null; cur = 0;
+    results = players.map(function (p) { return { name: p.name, timeMs: null, clicks: 0, dnf: false }; });
+    showTurn(0);
+  }).catch(function (err) { toast(String(err.message || err)); });
+});
+$('btn-setup').addEventListener('click', function () { show('screen-setup'); });
+
+renderNameInputs();
+})();
+</script>
+</body>
+</html>
