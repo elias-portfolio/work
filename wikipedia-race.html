@@ -267,7 +267,7 @@ function api(params) {
   });
 }
 function resolveTitle(title) {
-  return api({ action: 'query', titles: title, redirects: '1' }).then(function (d) {
+  return api({ action: 'query', titles: title, redirects: '1', formatversion: '2' }).then(function (d) {
     var p = d.query && d.query.pages && d.query.pages[0];
     if (!p || p.missing !== undefined) throw new Error('missing');
     return p.title;
