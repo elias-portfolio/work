@@ -898,6 +898,113 @@ body.is-mobile #media.edmon-background {
     filter: blur(0.75px) contrast(1.06) saturate(1.12);
 }
 
+/* Flytande spelknapp: öppnar spelarmenyn med avatar, tangenter och buzzer. */
+.jeopardy-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 12;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    box-sizing: border-box;
+    width: 34%;
+    min-height: max(44px, 16cqw);
+    padding: 0.3em 0.4em;
+    appearance: none;
+    border: clamp(2px, 0.45cqw, 5px) solid #d59a37;
+    border-color: #ffe09a #c68a2a #90601d #f0ba59;
+    border-radius: clamp(2px, 0.5cqw, 5px);
+    background-color: #06139c;
+    background-image: radial-gradient(ellipse at 48% 32%, #2039ce, #06139c 62%, #030a58);
+    color: #f7bd4c;
+    font-family: 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', 'Helvetica Neue', sans-serif;
+    font-weight: 700;
+    font-size: clamp(17px, 6cqw, 62px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 0.06em 0.08em 0 #000, -0.015em 0 #dc7f43, 0.015em 0 #ffe09a;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px #110c18, 0 0.09em 0 #2e1d13, 0 0.17em 0.32em #01020ca6;
+}
+
+.jeopardy-play::before {
+    content: '';
+    position: absolute;
+    inset: clamp(3px, 0.7cqw, 7px);
+    border: 1px solid #f0bc666e;
+    box-shadow: 0 0 0 1px #020629;
+    pointer-events: none;
+}
+
+.jeopardy-play[hidden] {
+    display: none;
+}
+
+.jeopardy-play:hover {
+    filter: brightness(1.12);
+}
+
+.jeopardy-play:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+}
+
+.jeopardy-play:active {
+    filter: brightness(0.94);
+    box-shadow: 0 0 0 1px #110c18, 0 0.04em 0 #2e1d13, inset 0 0.17em 0.24em #01020cc4;
+}
+
+.jeopardy-play-tri {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 0.29em solid transparent;
+    border-bottom: 0.29em solid transparent;
+    border-left: 0.49em solid currentColor;
+    filter: drop-shadow(0.06em 0.08em 0 #000);
+}
+
+/* Musikreglagen ligger kvar nere till höger, även ovanpå en öppen fråga. */
+.jeopardy-music-hud {
+    position: absolute;
+    right: 0.45rem;
+    bottom: 0.45rem;
+    z-index: 43;
+    display: flex;
+    align-items: center;
+    padding: 0.16rem 0.3rem;
+    border: 1px solid #e6ae5166;
+    border-radius: 3px;
+    background: #0a1234f0;
+    box-shadow: 0 2px 6px #01020c99;
+}
+
+.jeopardy-music-hud:empty {
+    display: none;
+}
+
+/* Kapseln ska inte stjäla klick från rutan under: bara knapparna tar emot. */
+.jeopardy-music-hud {
+    pointer-events: none;
+}
+
+.jeopardy-music-hud .qm-btn {
+    pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+    .jeopardy-music-hud {
+        right: 0.3rem;
+        bottom: 0.3rem;
+        padding: 0.1rem 0.2rem;
+    }
+}
+
 .jeopardy-board {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));

@@ -302,6 +302,8 @@
                             </div>
                         </div>
                         <div class="jeopardy-vhs-scanlines" aria-hidden="true"></div>
+                        <div class="jeopardy-music-hud" id="jeopardy-music-hud"></div>
+                        <button type="button" class="jeopardy-play" id="jeopardy-play-btn" aria-haspopup="dialog" aria-label="Spela: välj spelare, avatar, tangenter och buzzer"><span class="jeopardy-play-tri" aria-hidden="true"></span>Spela</button>
                     </div>
                 </div>
                 ${isFullscreen ? '' : `
@@ -323,8 +325,12 @@
             canConfigure: () => !state.activeClue && state.played.size === 0
         });
         const musicControls = document.createElement('span');
-        musicControls.className = 'qp-music-controls'; root.querySelector('.quiz-player-bar').append(musicControls);
+        musicControls.className = 'qp-music-controls';
+        // Musiken ligger utanför ☰-menyn så den går att ändra när som helst.
+        (root.querySelector('#jeopardy-music-hud') || root.querySelector('.quiz-player-bar')).append(musicControls);
         music = window.createQuizMusic({root, controls:musicControls});
+        const playBtn = root.querySelector('#jeopardy-play-btn');
+        if (playBtn) playBtn.addEventListener('click', () => players.openSetup());
         const buzzer = window.createQuizBuzzer({
             onPick(index) { players.playBuzz(index); },
             root: root.querySelector('.quiz-buzzer-host'), getSeats: () => players.getSeats().map(seat => ({ ...seat, leftLabel: 'Ja', rightLabel: 'Nej' })),
@@ -566,6 +572,8 @@
             const sign = players.currentScore < 0 ? '-' : '';
             if (scoreEl) scoreEl.textContent = `poäng: ${sign}$${Math.abs(players.currentScore)}`;
             if (remainingEl) remainingEl.textContent = `frågor: ${totalClues - state.played.size}/${totalClues}`;
+            // Spelknappen hör till uppstarten: när första rutan är spelad syns den inte.
+            if (playBtn) playBtn.hidden = state.played.size > 0;
         }
 
         function computeFlipTransform(cellEl) {

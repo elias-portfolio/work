@@ -195,6 +195,7 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         playBuzz(index){if(seats[index]) buzz(seats[index].buzzSound);},getSeats:()=>seats.map(s=>({...s})),addAt,add(delta){addAt(current,delta);},
         setScore(index,value){if(seats[index] && Number.isSafeInteger(value)){seats[index].score=value;refresh();}},
         setCurrent(index){if(seats[index]){current=index;refresh();}},
+        openSetup,
         rotate(){current=(current+1)%seats.length;refresh();},resetScores(){seats.forEach(s=>s.score=0);current=0;editing=-1;refresh();},
         finishRapid(perfect){perfect.forEach((yes,i)=>{if(yes)addAt(i,50);});},closeVote(){votes.hidden=true;},refresh,handleKey
     };
