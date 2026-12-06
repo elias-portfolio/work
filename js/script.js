@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const contentDisplay = document.getElementById("content-display");
     const mediaArea = document.getElementById("media");
     const isMobileViewport = () => window.matchMedia('(max-width: 900px)').matches;
-    const syncSectionParam = (section) => {
+    const syncSectionParam = (section, mode = 'replace') => {
         try {
             const url = new URL(window.location.href);
             if (section) {
@@ -112,7 +112,12 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 url.searchParams.delete('section');
             }
-            window.history.replaceState({}, '', url);
+            const state = { section: section || null };
+            if (mode === 'push') {
+                window.history.pushState(state, '', url);
+            } else {
+                window.history.replaceState(state, '', url);
+            }
         } catch (error) {
             console.warn('Failed to sync section param', error);
         }
@@ -148,8 +153,17 @@ document.addEventListener("DOMContentLoaded", () => {
 	
     
     // Function to show content and update the dynamic header
-    function showContent(section) {
+    function showContent(section, options) {
         if (section === 'kindle') section = 'maya';
+        if (section === '' || section === undefined) section = null;
+        const opts = options || {};
+        const historyMode = opts.history === 'replace' || opts.history === 'none' ? opts.history : 'push';
+
+        // Samma sektion igen ska inte lägga en ny historikpost.
+        if (section === currentSection && historyMode !== 'none') {
+            syncSectionParam(section, 'replace');
+            return;
+        }
 
         // Store previous section
         const previousSection = currentSection;
@@ -518,7 +532,7 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
         mediaArea.classList.toggle('edmon-background', section === 'edmon');
 
         // Update content display area
-        if (content[section]) {
+        if (section && content[section]) {
             console.log('Loading content for section:', section);
             contentDisplay.innerHTML = content[section];
             if (section === 'maya' && typeof window.initMayaRows === 'function') window.initMayaRows();
@@ -526,7 +540,6 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
             if (section === 'quiz' && typeof window.initJeopardyQuiz === 'function') window.initJeopardyQuiz();
             mediaArea.style.flex = isMobileViewport() ? "1 1 auto" : "0 0 50%";
             mediaArea.style.width = isMobileViewport() ? "100%" : "50%";
-            syncSectionParam(section);
 
             // Auto-load a random Europa entry when the Europa section is opened
             if (section === 'europa') {
@@ -573,12 +586,22 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
             }
 
             scrollMediaIntoViewIfNeeded();
-        } else {
+        } else if (section) {
             contentDisplay.innerHTML = "<p>No content available.</p>"; 
+        } else {
+            // Tillbaka till framsidan: tom högerspalt, inget ?section i adressen.
+            contentDisplay.innerHTML = '';
+            mediaArea.style.flex = isMobileViewport() ? "1 1 auto" : "0 0 50%";
+            mediaArea.style.width = isMobileViewport() ? "100%" : "50%";
+        }
+
+        // Historiken ägs av webbläsaren: pusha bara vid klick, aldrig vid popstate.
+        if (historyMode !== 'none') {
+            syncSectionParam(section, historyMode);
         }
 
         // Update dynamic header with project path if section exists
-        if (projectPaths[section]) {
+        if (section && projectPaths[section]) {
             dynamicHeader.innerHTML = `${projectPaths[section]}`;
         } else {
             dynamicHeader.innerHTML = '';
@@ -593,8 +616,15 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
     const params = new URLSearchParams(window.location.search);
     const initialSection = params.get('section');
     if (initialSection) {
-        showContent(initialSection);
+        showContent(initialSection, { history: 'replace' });
     }
+
+    // Bakåt/framåt i webbläsaren ska byta sektion, inte lämna sajten.
+    window.addEventListener('popstate', () => {
+        const next = new URLSearchParams(window.location.search).get('section');
+        if (next === currentSection) return;
+        showContent(next, { history: 'none' });
+    });
 
     window.addEventListener('resize', applyViewportMode);
 
