@@ -165,6 +165,11 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
     }
     function handleKey(e) {
         if (!dlg.open) return false;
+        // Setup-skärmen äger tangenterna när den har fokus; stäng en kvarglömd dialog i stället.
+        if (e.target && e.target.closest && e.target.closest('#quiz-setup')) {
+            if (!capture) dlg.close();
+            return true;
+        }
         // Let the dialog retain ordinary editing, focus traversal and Escape.
         if (!capture || e.key==='Escape' || e.key==='Tab') { if(e.key==='Tab') capture=null; return true; }
         e.preventDefault();
@@ -186,6 +191,27 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         if(new Set(keys).size!==keys.length) {message.textContent='Varje tangent får bara användas en gång.';return;}
         seats=chosen.map((s,i)=>({...s,name:s.name.trim() || `Spelare ${i+1}`,score:0}));current=0;editing=-1;dlg.close();refresh();
     }
+    // Quizvarianten "pick" startar från en egen setup-skärm: sätt spelarna direkt.
+    function applySeats(list) {
+        if (!Array.isArray(list) || !list.length || list.length > 6) return false;
+        seats = list.slice(0, 6).map((s, i) => {
+            const name = String((s && s.name) || '').trim().slice(0, 24) || `Spelare ${i+1}`;
+            const code = v => (typeof v === 'string' && /^[\w]+$/.test(v) ? v : `Key${defaults[i][0]}`);
+            const left = code(s && s.left), right = code(s && s.right);
+            return {
+                name,
+                score: 0,
+                buzzSound: Number.isInteger(s && s.buzzSound) ? Math.max(0, s.buzzSound) : i + 1,
+                avatar: Number.isInteger(s && s.avatar) ? ((s.avatar % avatars.length) + avatars.length) % avatars.length : i % avatars.length,
+                left,
+                right: right === left ? `Key${defaults[i][1]}` : right,
+                leftLabel: String((s && s.leftLabel) || left.replace(/^Key/, '')).toUpperCase(),
+                rightLabel: String((s && s.rightLabel) || right.replace(/^Key/, '')).toUpperCase()
+            };
+        });
+        current = 0; editing = -1; refresh();
+        return true;
+    }
     votes.hidden=true;refresh();
     function addAt(index, delta) {
         if(seats[index] && Number.isSafeInteger(delta)) {seats[index].score+=delta; refresh();}
@@ -196,6 +222,7 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         setScore(index,value){if(seats[index] && Number.isSafeInteger(value)){seats[index].score=value;refresh();}},
         setCurrent(index){if(seats[index]){current=index;refresh();}},
         openSetup,
+        applySeats,
         rotate(){current=(current+1)%seats.length;refresh();},resetScores(){seats.forEach(s=>s.score=0);current=0;editing=-1;refresh();},
         finishRapid(perfect){perfect.forEach((yes,i)=>{if(yes)addAt(i,50);});},closeVote(){votes.hidden=true;},refresh,handleKey
     };

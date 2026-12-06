@@ -185,6 +185,7 @@
 
     let keydownHandler = null;
     let disposeMini = null;
+    let disposeSetup = null;
     let music = null;
 
     function cleanupJeopardyQuiz() {
@@ -192,6 +193,9 @@
         const dispose = disposeMini;
         disposeMini = null;
         dispose?.();
+        const setupDispose = disposeSetup;
+        disposeSetup = null;
+        setupDispose?.();
         document.querySelectorAll('#jeopardy-root audio').forEach(audio => {audio.onended = audio.onerror = null; audio.pause();});
         if (keydownHandler) {
             document.removeEventListener('keydown', keydownHandler);
@@ -219,6 +223,7 @@
             answerRevealed: false,
             animating: false
         };
+        let setupFocus = false;
 
         const totalClues = ELIAS_QUIZ_BOARD.reduce((sum, cat) => sum + cat.clues.length, 0);
         const isFullscreen = root.dataset.fullscreen === 'true';
@@ -303,6 +308,7 @@
                         </div>
                         <div class="jeopardy-vhs-scanlines" aria-hidden="true"></div>
                         <div class="jeopardy-music-hud" id="jeopardy-music-hud"></div>
+                        <div class="quiz-setup-host" id="quiz-setup-host"></div>
                         <button type="button" class="jeopardy-play" id="jeopardy-play-btn" aria-haspopup="dialog" aria-label="Spela: välj spelare, avatar, tangenter och buzzer"><span class="jeopardy-play-tri" aria-hidden="true"></span>Spela</button>
                     </div>
                 </div>
@@ -330,7 +336,28 @@
         (root.querySelector('#jeopardy-music-hud') || root.querySelector('.quiz-player-bar')).append(musicControls);
         music = window.createQuizMusic({root, controls:musicControls});
         const playBtn = root.querySelector('#jeopardy-play-btn');
-        if (playBtn) playBtn.addEventListener('click', () => players.openSetup());
+        // Varianten "pick" har en egen setup-skärm; övriga quiz behåller dialogrutan.
+        const setupHost = root.querySelector('#quiz-setup-host');
+        const setupMode = root.dataset.setup === 'screen' && typeof window.createQuizSetup === 'function' && setupHost;
+        const setupScreen = setupMode ? window.createQuizSetup({
+            screen: setupHost,
+            initial: players.getSeats(),
+            onFocusChange(active) { setupFocus = active; },
+            onStart(seats) {
+                const ok = players.applySeats(seats);
+                if (!ok) return false;
+                setupFocus = false;
+                updateStats();
+                return true;
+            }
+        }) : null;
+        const disposeSetupApi = setupScreen && typeof setupScreen.dispose === 'function' ? () => setupScreen.dispose() : null;
+        disposeSetup = disposeSetupApi;
+        if (playBtn) {
+            playBtn.addEventListener('click', () => {
+                if (setupScreen) setupScreen.open(); else players.openSetup();
+            });
+        }
         const buzzer = window.createQuizBuzzer({
             onPick(index) { players.playBuzz(index); },
             root: root.querySelector('.quiz-buzzer-host'), getSeats: () => players.getSeats().map(seat => ({ ...seat, leftLabel: 'Ja', rightLabel: 'Nej' })),
@@ -1183,7 +1210,7 @@
                 cleanupJeopardyQuiz();
                 return;
             }
-            if (disposeMini || players.handleKey(event) || music?.handleKey(event) || contest.handleKey(event) || buzzer.handleKey(event)) return;
+            if (disposeMini || setupFocus || players.handleKey(event) || music?.handleKey(event) || contest.handleKey(event) || buzzer.handleKey(event)) return;
             if (event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
             if (event.target?.closest?.('dialog[open]')) return;
             if (!state.activeClue) {

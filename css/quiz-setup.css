@@ -1,0 +1,329 @@
+/* In-screen pre-game layer. Keep the separately mounted music HUD above it. */
+.qsetup {
+    --q-gold: #f7bd4c;
+    --q-cream: #ffedae;
+    --q-ink: #050827;
+    --q-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Helvetica Neue', sans-serif;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 12%, #2640cb, #06139c 57%, #030744 100%);
+    color: #fff;
+    font: 14px/1.3 system-ui, sans-serif;
+    text-align: left;
+    text-transform: none;
+    color-scheme: dark;
+}
+
+.qsetup[hidden], .qsetup audio { display: none; }
+/* These game controls otherwise paint above z-index 30 even when inert. */
+/* Setup-skärmen äger ytan: ☰-menyn och de dragbara gubbarna göms medan den är öppen. */
+.jeopardy-screen:has(#quiz-setup:not([hidden])) > :is(.qp-drawer, .qp-float-layer) {
+    visibility: hidden;
+}
+.qsetup *, .qsetup *::before, .qsetup *::after { box-sizing: border-box; }
+.qsetup::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, transparent 0 2px, #0002 2px 3px);
+    box-shadow: inset 0 0 44px #01021985;
+}
+
+.qsetup-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(100%, 980px);
+    height: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(10px, 3cqw, 30px);
+}
+
+.qsetup-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px;
+    padding: clamp(10px, 2.3cqw, 22px) 2px clamp(8px, 1.5cqw, 14px);
+    border-bottom: 1px solid #f7bd4c77;
+}
+
+.qsetup .qsetup-brand {
+    margin: 0 0 3px;
+    color: var(--q-cream);
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: .24em;
+}
+
+.qsetup .qsetup-title {
+    margin: 0;
+    color: var(--q-gold);
+    font: 700 clamp(29px, 6cqw, 60px)/.98 var(--q-display);
+    letter-spacing: .045em;
+    text-shadow: .06em .08em 0 #000, -.015em 0 #dc7f43, .015em 0 #ffe09a;
+}
+
+.qsetup-count { flex: none; text-align: right; }
+.qsetup-count .qsetup-field { min-width: 62px; }
+.qsetup-label {
+    display: block;
+    margin-bottom: 3px;
+    color: #dce4ff;
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.qsetup-scroll {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #e6ad58 #080f68;
+    scroll-padding-block: 8px;
+}
+
+.qsetup-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    align-content: safe center;
+    min-height: 100%;
+    gap: clamp(8px, 1.5cqw, 14px);
+    padding: clamp(8px, 1.5cqw, 14px) 4px 8px;
+}
+
+.qsetup-card {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #6478d7;
+    border-top-color: #f0a726;
+    background: linear-gradient(155deg, #162eaa, #0b175c 82%);
+    box-shadow: 3px 4px 0 #02041d;
+}
+
+.qsetup .qsetup-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--q-cream);
+    font: 700 15px/1.1 var(--q-display);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.qsetup-card-number {
+    padding: 3px 5px;
+    border: 1px solid #ffe6a0;
+    background: var(--q-gold);
+    color: #111530;
+    font: 800 12px/1.1 ui-monospace, monospace;
+}
+
+.qsetup :is(button, input, select) {
+    margin: 0;
+    border: 1px solid #7084d4;
+    border-radius: 2px;
+    background: #0c174c;
+    color: #fff;
+    font: inherit;
+    text-transform: none;
+}
+.qsetup button { cursor: pointer; }
+.qsetup button:hover:not(:disabled), .qsetup select:hover { border-color: var(--q-gold); }
+.qsetup button:disabled { opacity: .48; cursor: default; }
+.qsetup :is(button, input, select, h2):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.qsetup .qsetup-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+.qsetup .qsetup-name input { user-select: text; }
+.qsetup .qsetup-count select { color: var(--q-cream); font-weight: 800; }
+.qsetup-choices, .qsetup-bindings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+.qsetup-bindings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.qsetup .qsetup-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 44px;
+    padding: 2px;
+    background: linear-gradient(140deg, #536add, #293d94);
+}
+.qsetup .qsetup-avatar[aria-pressed='true'] {
+    border-color: var(--q-cream);
+    background: linear-gradient(140deg, #fed783, #c6892d);
+    color: var(--q-ink);
+    box-shadow: 0 2px 0 #1b101c;
+}
+.qsetup-avatar[aria-pressed='true']::after {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    content: '✓';
+    font: 800 10px/1 system-ui, sans-serif;
+}
+.qsetup .qsetup-avatar img {
+    display: block;
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    object-fit: contain;
+}
+.qsetup-avatar-static { display: none; font: 800 13px/1 ui-monospace, monospace; }
+
+#quiz-setup .qsetup-key {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 34px;
+    min-width: 0;
+    padding: 3px 6px;
+    text-align: left;
+}
+.qsetup-key .qsetup-label { margin: 0; }
+.qsetup-key kbd {
+    flex: none;
+    min-width: 23px;
+    padding: 3px;
+    border-radius: 2px;
+    background: #fff1c8;
+    color: #090c29;
+    box-shadow: 0 2px 0 #a48044;
+    font: 800 13px/1 ui-monospace, monospace;
+    text-align: center;
+}
+.qsetup .qsetup-key.qsetup-capturing {
+    border-color: var(--q-gold);
+    box-shadow: inset 0 0 0 1px var(--q-gold);
+    background: #283884;
+}
+
+.qsetup-sound {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    align-items: end;
+    gap: 5px;
+}
+.qsetup .qsetup-preview { height: 32px; padding: 0; }
+.qsetup-preview-icon { color: var(--q-gold); font-size: 14px; }
+
+.qsetup-footer {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 5px 2px clamp(13px, 2cqw, 20px);
+    border-top: 1px solid #f7bd4c77;
+    background: linear-gradient(180deg, transparent, #03074480);
+}
+.qsetup .qsetup-status {
+    margin: 0;
+    min-height: 1.25em;
+    color: #ebeeff;
+    font: 600 12px/1.25 system-ui, sans-serif;
+    text-align: center;
+    text-wrap: balance;
+}
+.qsetup .qsetup-status.qsetup-error { color: #ffe291; }
+#quiz-setup .qsetup-start {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .38em;
+    min-width: min(100%, 190px);
+    min-height: 52px;
+    padding: 5px .75em;
+    border: 3px solid;
+    border-color: #ffe09a #c68a2a #90601d #f0ba59;
+    border-radius: 3px;
+    background: radial-gradient(ellipse at 48% 32%, #283fd6, #06139c 62%, #030a58);
+    color: var(--q-gold);
+    font: 700 clamp(24px, 4.4cqw, 44px)/1 var(--q-display);
+    /* The portfolio's mobile stylesheet forces inherited button font sizes. */
+    font-size: clamp(24px, 4.4cqw, 44px) !important;
+    letter-spacing: .05em;
+    text-shadow: .06em .08em 0 #000, -.015em 0 #dc7f43, .015em 0 #ffe09a;
+    box-shadow: 0 0 0 1px #110c18, 0 4px 0 #2e1d13, 0 6px 12px #01020cab;
+}
+.qsetup .qsetup-start::before {
+    position: absolute;
+    inset: 3px;
+    border: 1px solid #f0bc666e;
+    box-shadow: 0 0 0 1px #020629;
+    content: '';
+    pointer-events: none;
+}
+.qsetup .qsetup-start:hover { filter: brightness(1.13); }
+.qsetup .qsetup-start:active { filter: brightness(.94); }
+.qsetup-start-arrow {
+    border-block: .29em solid transparent;
+    border-inline-start: .49em solid currentColor;
+    filter: drop-shadow(2px 2px 0 #000);
+}
+
+/* The HUD sits at the lower right; give it a separate strip on narrow screens. */
+@container (max-width: 680px) {
+    .qsetup-footer { padding-bottom: 36px; }
+}
+@container (max-width: 500px) {
+    .qsetup-header { padding-block: 8px 6px; }
+    .qsetup-cards { grid-template-columns: minmax(0, 1fr); padding-block-start: 6px; }
+    .qsetup-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        padding: 8px;
+    }
+    .qsetup-name, .qsetup-bindings, .qsetup-sound { min-width: 0; }
+    .qsetup .qsetup-card-heading { align-self: end; min-height: 40px; }
+    .qsetup .qsetup-avatar { height: 40px; }
+    .qsetup .qsetup-avatar img { height: 30px; }
+    .qsetup-bindings { align-self: end; }
+    .qsetup-key .qsetup-label { letter-spacing: 0; white-space: nowrap; }
+    .qsetup-sound { grid-column: 1 / -1; }
+    .qsetup-sound-label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+    .qsetup-sound-label .qsetup-label { margin: 0; }
+    .qsetup .qsetup-name input { font-size: 16px; }
+    .qsetup-footer { gap: 3px; padding-top: 3px; }
+    #quiz-setup .qsetup-start { min-height: 44px; }
+}
+@container (max-width: 375px) {
+    .qsetup-card { grid-template-columns: minmax(0, 1fr); }
+    .qsetup .qsetup-card-heading { min-height: 0; }
+}
+
+/* Avatar GIFs animate independently of CSS. Show labelled tiles instead. */
+@media (prefers-reduced-motion: reduce) {
+    .qsetup .qsetup-avatar img { display: none; }
+    .qsetup-avatar-static { display: block; }
+}
+
+/* Montering i #quiz-setup-host: kapseln täcker skärmen men släpper igenom till resten. */
+.quiz-setup-host {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+}
+.quiz-setup-host > .qsetup {
+    pointer-events: auto;
+}
