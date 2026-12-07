@@ -2,7 +2,9 @@
 window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
     const defaults = [['A','S'], ['J','K'], ['Z','X'], ['V','B'], ['Q','W'], ['O','P']];
     const avatars = ['Politician', 'Cosmic-Wanderer', 'The-Distorted', 'The-Distorted-White', 'The-Masked-Enigma', 'Doctor-Glass'];
-    const avatarUrl = id => `images/quiz/characters/thumbs/${avatars[id]}.png?v=chars2`;
+    // Doctor Glass är den animerade "jobbar nu"-valen (WebP), övriga är stillbilder.
+    const avatarExt = { 'Doctor-Glass': 'webp' };
+    const avatarUrl = id => `images/quiz/characters/thumbs/${avatars[id]}.${avatarExt[avatars[id]] || 'png'}?v=chars2`;
     // Keep name provenance through the seat handoff without adding a public string field.
     const generatedName = Symbol.for('eliasQuiz.generatedPlayerName');
     function avatarImage(id) {

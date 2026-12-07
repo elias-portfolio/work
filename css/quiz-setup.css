@@ -1,4 +1,4 @@
-/* In-screen pre-game layer. Keep the separately mounted music HUD above it. */
+/* In-screen pre-game layer. The separately mounted music HUD is available on player steps. */
 .qsetup {
     --q-gold: #f7bd4c;
     --q-cream: #ffedae;
@@ -7,8 +7,14 @@
     position: absolute;
     inset: 0;
     z-index: 30;
-    overflow: hidden;
-    background: radial-gradient(ellipse at 50% 12%, #2640cb, #06139c 57%, #030744 100%);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #e6ad58 #080f68;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 2px, #0002 2px 3px),
+        radial-gradient(ellipse at 42% 12%, #2742c8, #06139c 57%, #030744 100%);
+    box-shadow: inset 0 0 44px #01021985;
     color: #fff;
     font: 14px/1.3 system-ui, sans-serif;
     text-align: left;
@@ -16,113 +22,51 @@
     color-scheme: dark;
 }
 
-.qsetup[hidden], .qsetup audio { display: none; }
-/* These game controls otherwise paint above z-index 30 even when inert. */
-/* Setup-skärmen äger ytan: ☰-menyn och de dragbara gubbarna göms medan den är öppen. */
-.jeopardy-screen:has(#quiz-setup:not([hidden])) > :is(.qp-drawer, .qp-float-layer) {
+.qsetup[hidden], .qsetup audio, .qsetup [hidden] { display: none; }
+.jeopardy-screen:has(#quiz-setup:not([hidden])) > :is(.qp-drawer, .qp-float-layer),
+.jeopardy-screen:has(#quiz-setup:not([hidden]) .qsetup-count-step) > .jeopardy-music-hud {
     visibility: hidden;
 }
-.qsetup *, .qsetup *::before, .qsetup *::after { box-sizing: border-box; }
-.qsetup::before {
+.quiz-setup-host {
     position: absolute;
     inset: 0;
-    content: '';
+    z-index: 30;
     pointer-events: none;
-    background: repeating-linear-gradient(180deg, transparent 0 2px, #0002 2px 3px);
-    box-shadow: inset 0 0 44px #01021985;
+}
+.quiz-setup-host > .qsetup { pointer-events: auto; }
+.qsetup *, .qsetup *::before, .qsetup *::after { box-sizing: border-box; }
+.qsetup-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .qsetup-panel {
     position: relative;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    width: min(100%, 980px);
+    align-content: stretch;
+    width: min(100%, 1200px);
+    /* Panelen håller sig inom skärmen; på låg skärm skrollar kontrollpanelen i stället
+       för att Klar-knappen hamnar utanför. */
     height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
     margin-inline: auto;
-    padding-inline: clamp(10px, 3cqw, 30px);
+    padding: clamp(12px, 2cqw, 26px) clamp(12px, 3cqw, 36px) clamp(10px, 1.6cqw, 20px);
 }
-
-.qsetup-header {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 8px;
-    padding: clamp(10px, 2.3cqw, 22px) 2px clamp(8px, 1.5cqw, 14px);
-    border-bottom: 1px solid #f7bd4c77;
-}
-
-.qsetup .qsetup-brand {
-    margin: 0 0 3px;
-    color: var(--q-cream);
-    font: 700 10px/1.2 system-ui, sans-serif;
-    letter-spacing: .24em;
-}
-
+.qsetup-stage { display: grid; min-width: 0; min-height: 0; }
 .qsetup .qsetup-title {
     margin: 0;
     color: var(--q-gold);
-    font: 700 clamp(29px, 6cqw, 60px)/.98 var(--q-display);
+    font: 700 clamp(25px, 4.5cqw, 56px)/1 var(--q-display);
     letter-spacing: .045em;
+    text-transform: uppercase;
     text-shadow: .06em .08em 0 #000, -.015em 0 #dc7f43, .015em 0 #ffe09a;
-}
-
-.qsetup-count { flex: none; text-align: right; }
-.qsetup-count .qsetup-field { min-width: 62px; }
-.qsetup-label {
-    display: block;
-    margin-bottom: 3px;
-    color: #dce4ff;
-    font: 700 10px/1.2 system-ui, sans-serif;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-}
-
-.qsetup-scroll {
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #e6ad58 #080f68;
-    scroll-padding-block: 8px;
-}
-
-.qsetup-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    align-content: safe center;
-    min-height: 100%;
-    gap: clamp(8px, 1.5cqw, 14px);
-    padding: clamp(8px, 1.5cqw, 14px) 4px 8px;
-}
-
-.qsetup-card {
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid #6478d7;
-    border-top-color: #f0a726;
-    background: linear-gradient(155deg, #162eaa, #0b175c 82%);
-    box-shadow: 3px 4px 0 #02041d;
-}
-
-.qsetup .qsetup-card-heading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    color: var(--q-cream);
-    font: 700 15px/1.1 var(--q-display);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-}
-.qsetup-card-number {
-    padding: 3px 5px;
-    border: 1px solid #ffe6a0;
-    background: var(--q-gold);
-    color: #111530;
-    font: 800 12px/1.1 ui-monospace, monospace;
 }
 
 .qsetup :is(button, input, select) {
@@ -139,86 +83,212 @@
 .qsetup button:disabled { opacity: .48; cursor: default; }
 .qsetup :is(button, input, select, h2):focus-visible {
     outline: 2px solid #fff;
-    outline-offset: 2px;
+    outline-offset: 3px;
 }
 
-.qsetup .qsetup-field {
+/* Step 1: a single selection and one way forward. */
+.qsetup-count-step {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(16px, 3.2cqw, 38px);
+    padding-block: 10px;
+    text-align: center;
+}
+.qsetup-count-step .qsetup-title { font-size: clamp(28px, 6.3cqw, 76px); }
+.qsetup-count-choices {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(8px, 1.4cqw, 16px);
+    width: min(100%, 740px);
+}
+#quiz-setup .qsetup-count-choice {
+    aspect-ratio: 1;
+    min-height: 44px;
+    min-width: 0;
+    padding: 0;
+    border: 2px solid #718ae8;
+    background: linear-gradient(155deg, #253ac6, #0b1959 78%);
+    color: var(--q-gold);
+    font: 700 40px/1 var(--q-display);
+    font-size: clamp(26px, 6.6cqw, 76px) !important;
+    text-shadow: 3px 4px #000;
+    box-shadow: 3px 4px #050827;
+}
+#quiz-setup .qsetup-count-choice:hover { border-color: var(--q-cream); }
+#quiz-setup .qsetup-count-choice[aria-pressed='true'] {
+    border-color: #fff1b6 #f0a726 #a16017 #ffe3a1;
+    background: linear-gradient(150deg, #ffdb82, #f0a726 77%);
+    color: var(--q-ink);
+    text-shadow: 2px 2px #ffee9e;
+}
+
+/* Player step: the arena takes the whole left side. */
+.qsetup-player-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(224px, 29cqw, 340px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(12px, 1.8cqw, 22px);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.qsetup-player-step > .qsetup-title, .qsetup-footer { grid-column: 1 / -1; }
+.qsetup-scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: clamp(295px, 42cqw, 510px);
+    min-width: 0;
+    border: 2px solid #f0a726;
+    box-shadow: 4px 5px #02041d, inset 0 0 0 3px #0e245b, inset 0 0 35px 5px #020519b0;
+    background:
+        radial-gradient(ellipse at 50% 46%, #769eff 0, #3c65e8 26%, transparent 62%),
+        linear-gradient(153deg, #08124a, #151fa9 45%, #03072b 78%);
+}
+.qsetup-scene::before {
+    position: absolute;
+    inset: 9px;
+    z-index: -1;
+    content: '';
+    pointer-events: none;
+    border: 1px solid #b1caff5c;
+    background: repeating-linear-gradient(180deg, transparent 0 3px, #01072130 3px 4px);
+}
+.qsetup-scene::after {
+    position: absolute;
+    inset: auto 13% 13% 13%;
+    z-index: -1;
+    height: 19%;
+    content: '';
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #030827c9, #526de145 62%, transparent 73%);
+}
+.qsetup-stage-portrait, .qsetup-model {
+    position: absolute;
+    inset: 8px 8px clamp(64px, 8cqw, 90px);
+    width: auto;
+    height: auto;
+}
+.qsetup-stage-portrait img {
     display: block;
     width: 100%;
-    min-width: 0;
-    min-height: 32px;
-    padding: 4px 8px;
-    font-size: 13px;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 9px 12px #020623db);
 }
-.qsetup .qsetup-name input { user-select: text; }
-.qsetup .qsetup-count select { color: var(--q-cream); font-weight: 800; }
+.qsetup-model { opacity: 0; pointer-events: none; }
+.qsetup-model-ready .qsetup-model { opacity: 1; }
+.qsetup-model-ready .qsetup-stage-portrait { visibility: hidden; }
+.qsetup-scene .qsetup-loading {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    max-width: calc(100% - 32px);
+    padding: 4px 8px;
+    border: 1px solid #93abec;
+    background: #050b34eb;
+    color: #f0f3ff;
+    font: 700 11px/1.3 system-ui, sans-serif;
+}
+.qsetup-stage-caption {
+    z-index: 1;
+    grid-row: 2;
+    margin: 0 10px 10px;
+    padding: 8px 12px;
+    border-block-start: 1px solid #f7bd4c;
+    background: linear-gradient(90deg, #04071aed, #0c164fe8 75%, #17286dc9);
+    box-shadow: 2px 3px #030520;
+}
+.qsetup-character-name {
+    display: block;
+    color: var(--q-gold);
+    font: 700 clamp(20px, 3.45cqw, 44px)/1.05 var(--q-display);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    text-shadow: 2px 3px #000;
+}
+
+.qsetup-controls {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: clamp(9px, 1.4cqw, 17px);
+    border: 1px solid #6478d7;
+    border-top-color: #f0a726;
+    background: linear-gradient(155deg, #182f9c, #091343 82%);
+    box-shadow: 4px 5px #02041d;
+}
+.qsetup .qsetup-label {
+    display: block;
+    margin: 0 0 4px;
+    color: #dce4ff;
+    font: 700 10px/1.2 system-ui, sans-serif;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
 .qsetup-choices, .qsetup-bindings {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
 }
-/* Sex karaktärer: kvadratiska rutor i en rad, porträtten fyller rutan. */
-.qsetup-choices {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    max-width: 26rem;
-}
-.qsetup-bindings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
+.qsetup-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .qsetup .qsetup-avatar {
     position: relative;
     display: grid;
     place-items: center;
+    height: clamp(42px, 7cqw, 78px);
     min-width: 0;
-    height: 44px;
     padding: 2px;
     background: linear-gradient(140deg, #536add, #293d94);
 }
 .qsetup .qsetup-avatar[aria-pressed='true'] {
-    border-color: var(--q-cream);
+    border-color: #fff4bf;
     background: linear-gradient(140deg, #fed783, #c6892d);
     color: var(--q-ink);
-    box-shadow: 0 2px 0 #1b101c;
+    box-shadow: 0 0 0 1px #ffda7d;
 }
 .qsetup-avatar[aria-pressed='true']::after {
     position: absolute;
-    right: 2px;
-    bottom: 1px;
+    right: 3px;
+    bottom: 2px;
+    padding: 2px;
     content: '✓';
+    background: #ffdf91;
     font: 800 10px/1 system-ui, sans-serif;
 }
-.qsetup .qsetup-avatar img {
+.qsetup-avatar picture { position: absolute; inset: 2px; }
+.qsetup-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qsetup .qsetup-field {
     display: block;
     width: 100%;
-    height: 36px;
-    margin: 0;
-    object-fit: contain;
+    min-width: 0;
+    min-height: 38px;
+    padding: 4px 8px;
+    font-size: 15px;
 }
-.qsetup-choices .qsetup-avatar {
-    height: auto;
-    aspect-ratio: 1;
-}
-.qsetup-choices .qsetup-avatar img {
-    height: 100%;
-    padding: 1px;
-    object-fit: contain;
-}
-.qsetup-avatar-static { display: none; font: 800 13px/1 ui-monospace, monospace; }
-
+.qsetup .qsetup-name input { user-select: text; }
 #quiz-setup .qsetup-key {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    min-height: 34px;
+    min-height: 38px;
     min-width: 0;
-    padding: 3px 6px;
+    padding: 4px 6px;
     text-align: left;
 }
-.qsetup-key .qsetup-label { margin: 0; }
+.qsetup .qsetup-key .qsetup-label { margin: 0; letter-spacing: .03em; }
 .qsetup-key kbd {
     flex: none;
     min-width: 23px;
-    padding: 3px;
+    padding: 4px 3px;
     border-radius: 2px;
     background: #fff1c8;
     color: #090c29;
@@ -231,113 +301,93 @@
     box-shadow: inset 0 0 0 1px var(--q-gold);
     background: #283884;
 }
-
 .qsetup-sound {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 36px;
+    grid-template-columns: minmax(0, 1fr) 40px;
     align-items: end;
-    gap: 5px;
+    gap: 7px;
 }
-.qsetup .qsetup-preview { height: 32px; padding: 0; }
-.qsetup-preview-icon { color: var(--q-gold); font-size: 14px; }
-
-.qsetup-footer {
-    display: grid;
-    justify-items: center;
-    gap: 5px;
-    padding: 5px 2px clamp(13px, 2cqw, 20px);
-    border-top: 1px solid #f7bd4c77;
-    background: linear-gradient(180deg, transparent, #03074480);
-}
+.qsetup .qsetup-preview { height: 38px; padding: 0; color: var(--q-gold); }
 .qsetup .qsetup-status {
     margin: 0;
-    min-height: 1.25em;
+    min-height: 2.5em;
     color: #ebeeff;
     font: 600 12px/1.25 system-ui, sans-serif;
-    text-align: center;
-    text-wrap: balance;
+    overflow-wrap: anywhere;
 }
 .qsetup .qsetup-status.qsetup-error { color: #ffe291; }
-#quiz-setup .qsetup-start {
-    position: relative;
+
+.qsetup-footer {
     display: flex;
-    align-items: center;
+    /* Musikreglagen sitter i nedre högra hörnet: centrera knapparna så de aldrig hamnar under dem. */
     justify-content: center;
-    gap: .38em;
-    min-width: min(100%, 190px);
-    min-height: 52px;
+    align-items: center;
+    gap: clamp(14px, 3cqw, 30px);
+}
+#quiz-setup .qsetup-back {
+    min-height: 42px;
+    padding: 6px 16px;
+    border-color: #98aaf0;
+    background: #0b164a;
+    color: #fff2c2;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    box-shadow: 2px 3px #02041d;
+}
+#quiz-setup .qsetup-action {
+    position: relative;
+    min-width: min(100%, 150px);
+    min-height: 46px;
     padding: 5px .75em;
     border: 3px solid;
     border-color: #ffe09a #c68a2a #90601d #f0ba59;
-    border-radius: 3px;
     background: radial-gradient(ellipse at 48% 32%, #283fd6, #06139c 62%, #030a58);
     color: var(--q-gold);
-    font: 700 clamp(24px, 4.4cqw, 44px)/1 var(--q-display);
-    /* The portfolio's mobile stylesheet forces inherited button font sizes. */
-    font-size: clamp(24px, 4.4cqw, 44px) !important;
+    font: 700 26px/1 var(--q-display);
+    font-size: clamp(22px, 3.2cqw, 36px) !important;
+    text-transform: uppercase;
     letter-spacing: .05em;
     text-shadow: .06em .08em 0 #000, -.015em 0 #dc7f43, .015em 0 #ffe09a;
     box-shadow: 0 0 0 1px #110c18, 0 4px 0 #2e1d13, 0 6px 12px #01020cab;
 }
-.qsetup .qsetup-start::before {
+.qsetup .qsetup-action::before {
     position: absolute;
     inset: 3px;
     border: 1px solid #f0bc666e;
-    box-shadow: 0 0 0 1px #020629;
     content: '';
     pointer-events: none;
 }
-.qsetup .qsetup-start:hover { filter: brightness(1.13); }
-.qsetup .qsetup-start:active { filter: brightness(.94); }
-.qsetup-start-arrow {
-    border-block: .29em solid transparent;
-    border-inline-start: .49em solid currentColor;
-    filter: drop-shadow(2px 2px 0 #000);
-}
+.qsetup .qsetup-action:hover, .qsetup .qsetup-back:hover { filter: brightness(1.17); }
 
-/* The HUD sits at the lower right; give it a separate strip on narrow screens. */
-@container (max-width: 680px) {
-    .qsetup-footer { padding-bottom: 36px; }
-}
-@container (max-width: 500px) {
-    .qsetup-header { padding-block: 8px 6px; }
-    .qsetup-cards { grid-template-columns: minmax(0, 1fr); padding-block-start: 6px; }
-    .qsetup-card {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px 8px;
-        padding: 8px;
-    }
-    .qsetup-name, .qsetup-bindings, .qsetup-sound { min-width: 0; }
-    .qsetup .qsetup-card-heading { align-self: end; min-height: 40px; }
-    .qsetup .qsetup-avatar { height: 40px; }
-    .qsetup .qsetup-avatar img { height: 30px; }
-    .qsetup-bindings { align-self: end; }
-    .qsetup-key .qsetup-label { letter-spacing: 0; white-space: nowrap; }
-    .qsetup-sound { grid-column: 1 / -1; }
-    .qsetup-sound-label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
-    .qsetup-sound-label .qsetup-label { margin: 0; }
+@container (max-width: 640px) {
+    .qsetup-player-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    .qsetup-scene { min-height: clamp(220px, 55cqw, 320px); }
+    .qsetup-choices { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .qsetup .qsetup-name input { font-size: 16px; }
-    .qsetup-footer { gap: 3px; padding-top: 3px; }
-    #quiz-setup .qsetup-start { min-height: 44px; }
+    #quiz-setup .qsetup-action { min-width: 112px; }
 }
-@container (max-width: 375px) {
-    .qsetup-card { grid-template-columns: minmax(0, 1fr); }
-    .qsetup .qsetup-card-heading { min-height: 0; }
-}
-
-/* Avatar GIFs animate independently of CSS. Show labelled tiles instead. */
-@media (prefers-reduced-motion: reduce) {
-    .qsetup .qsetup-avatar img { display: none; }
-    .qsetup-avatar-static { display: block; }
+@container (max-width: 480px) {
+    .qsetup-count-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 280px; }
+    #quiz-setup .qsetup-count-choice { aspect-ratio: 1.5; }
 }
 
-/* Montering i #quiz-setup-host: kapseln täcker skärmen men släpper igenom till resten. */
-.quiz-setup-host {
-    position: absolute;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
-}
-.quiz-setup-host > .qsetup {
-    pointer-events: auto;
+/* Låg skärm: karaktärsraden blir en vågrät remsa så att tangenter, ljud och Klar
+   får plats utan att kontrollpanelen måste skrollas. */
+@media (max-height: 620px) {
+    .qsetup-choices {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 3px;
+    }
+    .qsetup-choices .qsetup-avatar {
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+    }
+    .qsetup-controls { gap: 8px; }
+    .qsetup-player-step { padding-bottom: 6px; }
+    /* Scenen får krympa så att Klar/Tillbaka alltid får sin rad. */
+    .qsetup-scene { min-height: 0; }
 }
