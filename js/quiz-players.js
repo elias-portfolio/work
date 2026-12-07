@@ -1,10 +1,13 @@
 // Local seats for the shared-screen quiz. Scores live only for the current board.
 window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
     const defaults = [['A','S'], ['J','K'], ['Z','X'], ['V','B'], ['Q','W'], ['O','P']];
-    const avatars = [['moth','Mal'], ['hybrid','Hybrid'], ['moth-block','Blockmal'], ['orbit','Omloppsbana']];
+    const avatars = ['Politician', 'Cosmic-Wanderer', 'The-Distorted', 'The-Distorted-White', 'The-Masked-Enigma', 'Doctor-Glass'];
+    const avatarUrl = id => `images/quiz/characters/thumbs/${avatars[id]}.png`;
+    // Keep name provenance through the seat handoff without adding a public string field.
+    const generatedName = Symbol.for('eliasQuiz.generatedPlayerName');
     function avatarImage(id) {
         const img = document.createElement('img');
-        img.src = `images/quiz/avatars/${avatars[id][0]}.gif`;
+        img.src = avatarUrl(id);
         img.alt = ''; img.className = 'qp-avatar'; img.width = img.height = 32;
         return img;
     }
@@ -15,7 +18,7 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         sound.src = `images/quiz/buzz-sounds/${String(id).padStart(2,'0')}.mp3`;
         sound.play().catch(() => {});
     }
-    const makeSeat = i => ({name: `Spelare ${i+1}`, score: 0, buzzSound: i+1, avatar:i % avatars.length,
+    const makeSeat = i => ({name: `Spelare ${i+1}`, [generatedName]: true, score: 0, buzzSound: i+1, avatar:i % avatars.length,
         left: `Key${defaults[i][0]}`, right: `Key${defaults[i][1]}`,
         leftLabel: defaults[i][0], rightLabel: defaults[i][1]});
     let seats = [makeSeat(0)], current = 0, draft = [], capture = null, editing = -1;
@@ -80,7 +83,7 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
             t.wrap.classList.toggle('qp-near-right',t.x>.52);t.wrap.classList.toggle('qp-near-bottom',t.y>.5);
             t.wrap.classList.toggle('qp-selected',i===expanded);t.wrap.classList.toggle('qp-current',i===current);
             t.anchor.setAttribute('aria-expanded',String(i===expanded));t.anchor.setAttribute('aria-label',`Visa ${seat.name}, ${seat.score} poäng`);
-            const path=`images/quiz/avatars/${avatars[seat.avatar][0]}.gif`;if(t.img.getAttribute('src')!==path)t.img.src=path;
+            const path=avatarUrl(seat.avatar);if(t.img.getAttribute('src')!==path)t.img.src=path;
             t.info.textContent=`${i+1}. ${seat.name} · ${seat.score} poäng${i===current?' · Din tur':''}`;t.info.hidden=i!==expanded;
         });
     }
@@ -135,16 +138,21 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         draft.slice(0,Number(count.value)).forEach((s,i) => {
             const row=node('div'); row.className='qp-row';
             const name=node('input'); name.type='text'; name.maxLength=24; name.value=s.name; name.setAttribute('aria-label',`Namn på spelare ${i+1}`);
-            name.addEventListener('input',()=>{s.name=name.value;});row.append(name);
+            name.addEventListener('input',()=>{s.name=name.value; s[generatedName]=false;});row.append(name);
             for (const [side,label] of [['left','Buzz / ja'],['right','Nej']]) {
                 const b=button(`${label}: ${s[side+'Label']}`, () => {
                     capture={i,side,b,label};message.textContent=`Tryck på tangenten för ${s.name || 'spelaren'}: ${label}.`;
                 });
                 row.append(b);
             }
-            const choices = node('div'); choices.className='qp-avatar-list'; choices.setAttribute('role','group'); choices.setAttribute('aria-label',`Avatar för spelare ${i+1}`);
-            avatars.forEach(([, label], id) => {
+            const choices = node('div'); choices.className='qp-avatar-list'; choices.style.flexWrap='wrap'; choices.setAttribute('role','group'); choices.setAttribute('aria-label',`Avatar för spelare ${i+1}`);
+            avatars.forEach((slug, id) => {
+                const label = slug.replaceAll('-', ' ');
                 const pick = button('', () => {
+                    if (!name.value.trim() || s[generatedName]) {
+                        name.value = s.name = label;
+                        s[generatedName] = true;
+                    }
                     s.avatar = id;
                     Array.from(choices.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(j===id)));
                 });
@@ -189,17 +197,21 @@ window.createQuizPlayers = function ({ bar, votes, canConfigure }) {
         const chosen=draft.slice(0,Number(count.value));
         const keys=chosen.flatMap(s=>[s.left,s.right]);
         if(new Set(keys).size!==keys.length) {message.textContent='Varje tangent får bara användas en gång.';return;}
-        seats=chosen.map((s,i)=>({...s,name:s.name.trim() || `Spelare ${i+1}`,score:0}));current=0;editing=-1;dlg.close();refresh();
+        seats=chosen.map((s,i)=>{
+            const name = s.name.trim();
+            return {...s, name: name || `Spelare ${i+1}`, [generatedName]: !name || s[generatedName], score:0};
+        });current=0;editing=-1;dlg.close();refresh();
     }
     // Quizvarianten "pick" startar från en egen setup-skärm: sätt spelarna direkt.
     function applySeats(list) {
         if (!Array.isArray(list) || !list.length || list.length > 6) return false;
         seats = list.slice(0, 6).map((s, i) => {
-            const name = String((s && s.name) || '').trim().slice(0, 24) || `Spelare ${i+1}`;
+            const name = String((s && s.name) || '').trim().slice(0, 24);
             const code = v => (typeof v === 'string' && /^[\w]+$/.test(v) ? v : `Key${defaults[i][0]}`);
             const left = code(s && s.left), right = code(s && s.right);
             return {
-                name,
+                name: name || `Spelare ${i+1}`,
+                [generatedName]: !name || s?.[generatedName] === true,
                 score: 0,
                 buzzSound: Number.isInteger(s && s.buzzSound) ? Math.max(0, s.buzzSound) : i + 1,
                 avatar: Number.isInteger(s && s.avatar) ? ((s.avatar % avatars.length) + avatars.length) % avatars.length : i % avatars.length,

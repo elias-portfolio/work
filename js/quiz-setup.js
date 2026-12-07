@@ -1,7 +1,8 @@
 // Pre-game player setup. The caller owns applying the returned seats to the quiz.
 (() => {
     const keys = [['A', 'S'], ['J', 'K'], ['Z', 'X'], ['V', 'B'], ['Q', 'W'], ['O', 'P']];
-    const avatars = [['moth', 'Mal', 'MA'], ['hybrid', 'Hybrid', 'HY'], ['moth-block', 'Blockmal', 'BL'], ['orbit', 'Omloppsbana', 'OM']];
+    const avatars = [['Politician', 'PO'], ['Cosmic-Wanderer', 'CW'], ['The-Distorted', 'TD'], ['The-Distorted-White', 'TW'], ['The-Masked-Enigma', 'ME'], ['Doctor-Glass', 'DG']];
+    const generatedName = Symbol.for('eliasQuiz.generatedPlayerName');
     const sounds = ['Chimes', 'Chord', 'Ding', 'Notify', 'Recycle', 'Ring In', 'Ring Out', 'Start', 'Tada', 'Balloon', 'Battery Critical', 'Battery Low', 'Critical Stop', 'Default', 'Ding', 'Error', 'Exclamation', 'Hardware Fail', 'Hardware Insert', 'Hardware Remove', 'Information Bar', 'Logoff', 'Logon', 'Menu Command', 'Minimize', 'Notify', 'Pop-up Blocked', 'Print Complete', 'Recycle', 'Restore', 'Ring In', 'Ring Out', 'Shutdown', 'Startup'];
     const bindings = [['left', 'Buzz / ja'], ['right', 'Nej']];
     const number = value => String(value).padStart(2, '0');
@@ -16,6 +17,7 @@
         const left = binding('left', keys[i][0]), right = binding('right', keys[i][1]);
         return {
             name: typeof initial.name === 'string' ? initial.name : `Spelare ${i + 1}`,
+            [generatedName]: typeof initial.name !== 'string' || initial[generatedName] === true,
             avatar: isIndex(initial.avatar, 0, avatars.length - 1) ? initial.avatar : i % avatars.length,
             left, right, leftLabel: label('left', left), rightLabel: label('right', right),
             buzzSound: isIndex(initial.buzzSound, 0, sounds.length) ? initial.buzzSound : i + 1
@@ -23,7 +25,7 @@
     }
 
     window.createQuizSetup = function ({ screen = document.querySelector('.jeopardy-screen'), initial, onStart, onFocusChange,
-        avatarUrl = i => `images/quiz/avatars/${avatars[i][0]}.gif` } = {}) {
+        avatarUrl = i => `images/quiz/characters/thumbs/${avatars[i][0]}.png` } = {}) {
         if (!screen) throw new Error('Quizsetup kräver en .jeopardy-screen.');
 
         const doc = screen.ownerDocument;
@@ -108,7 +110,9 @@
             return draft[i].name.trim() || `Spelare ${i + 1}`;
         }
         function getSeats() {
-            return draft.slice(0, count).map((seat, i) => ({ ...seat, name: seatName(i) }));
+            return draft.slice(0, count).map((seat, i) => ({
+                ...seat, name: seatName(i), [generatedName]: !seat.name.trim() || seat[generatedName]
+            }));
         }
         function keyOwner(code, exceptIndex, exceptSide) {
             for (let i = 0; i < count; i++) {
@@ -190,7 +194,7 @@
                 name.autocomplete = 'off';
                 name.value = seat.name;
                 name.setAttribute('aria-label', `Namn på spelare ${i + 1}`);
-                name.addEventListener('input', () => { seat.name = name.value; });
+                name.addEventListener('input', () => { seat.name = name.value; seat[generatedName] = false; });
                 nameLabel.append(node('span', 'qsetup-label', 'Namn'), name);
 
                 const avatarGroup = node('div', 'qsetup-avatars');
@@ -198,8 +202,13 @@
                 avatarGroup.setAttribute('aria-label', `Avatar för spelare ${i + 1}`);
                 const choices = node('div', 'qsetup-choices');
                 avatarGroup.append(node('span', 'qsetup-label', 'Avatar'), choices);
-                avatars.forEach(([, label, initials], id) => {
+                avatars.forEach(([slug, initials], id) => {
+                    const label = slug.replaceAll('-', ' ');
                     const pick = button('qsetup-avatar', undefined, () => {
+                        if (!name.value.trim() || seat[generatedName]) {
+                            name.value = seat.name = label;
+                            seat[generatedName] = true;
+                        }
                         seat.avatar = id;
                         Array.from(choices.children).forEach((el, j) => el.setAttribute('aria-pressed', String(j === id)));
                     });
