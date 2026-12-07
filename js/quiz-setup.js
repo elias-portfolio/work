@@ -25,7 +25,7 @@
     }
 
     window.createQuizSetup = function ({ screen = document.querySelector('.jeopardy-screen'), initial, onStart, onFocusChange,
-        avatarUrl = i => `images/quiz/characters/thumbs/${avatars[i][0]}.png` } = {}) {
+        avatarUrl = i => `images/quiz/characters/thumbs/${avatars[i][0]}.png?v=chars2` } = {}) {
         if (!screen) throw new Error('Quizsetup kräver en .jeopardy-screen.');
 
         const doc = screen.ownerDocument;
