@@ -218,12 +218,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         <p style="margin: 0;"><strong>Solution:</strong><br>So it’s time to change the perception.<br>From food to familiar faces.<br>And save our friends.</p>
                     </div>
                 </div>
-                <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
-                    <img src="images/peta-scallop-ai.gif?v=peta4" alt="Gemini generates a frying pan of scallops" width="684" height="480" style="display: block; width: 100%; height: auto; margin: 0 !important; border-radius: 8px;">
-                </div>
                 <a href="images/peta-scallops-feed.gif?v=peta3" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 22px 12px; border-radius:8px;">
                     <img src="images/peta-scallops-feed.gif?v=peta3" alt="A live scallop among scallop recipes on Pinterest" width="960" height="802" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
                 </a>
+                <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
+                    <img src="images/peta-scallop-ai.gif?v=peta4" alt="Gemini generates a frying pan of scallops" width="684" height="480" style="display: block; width: 100%; height: auto; margin: 0 !important; border-radius: 8px;">
+                </div>
                 <a href="images/peta-chicken-hq.gif?v=peta11" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 36px 12px; border-radius:8px;">
                     <img src="images/peta-chicken-hq.gif?v=peta11" alt="A live hen among chicken recipes on Pinterest" width="1464" height="1080" loading="lazy" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
                 </a>
