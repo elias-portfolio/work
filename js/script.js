@@ -220,15 +220,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
                     <h2 style="font-size: 20px; font-family: 'Suisse', 'sans-serif'; font-weight: normal; margin: 0 0 12px 0; text-transform: none;">PETA - SAVE OUR FRIENDS.</h2>
-                    <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: #222;"><strong>Background:</strong><br>A quarter of inner-city children have never seen a cow, a sheep, or come face to face with a hen.<br>And when you search for “chicken,” all you get is recipes.</p>
+                    <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: #222;"><strong>Background:</strong><br>A quarter of inner-city children have never seen a cow, a sheep, or come face to face with a hen.<br>And when you search for “chicken,” all you get is recipes.<br>Ask an AI for scallops, even underwater, and you get a frying pan.</p>
                     <div style="display: flow-root; font-size: 15px; line-height: 1.55; color: #222;">
-                        <p style="margin: 0 0 14px;"><strong>Insight:</strong><br>Now, that same bias is baked into our AI. Ask it for a picture of scallops—even underwater—and it still puts them in a frying pan.</p>
-                        <p style="margin: 0 0 18px;">Yet research shows we feel more empathy for animals that feel familiar. Simply coming face to face with an animal makes us less likely to eat it.</p>
-                        <p style="margin: 0;"><strong>Solution:</strong><br>So it’s time to change the perception.<br>From food to familiar faces.<br>And save our friends.</p>
+                        <p style="margin: 0 0 14px;"><strong>Insight:</strong><br>We have more empathy for animals we recognize.<br>Seeing one alive makes us less likely to eat it.</p>
+                        <p style="margin: 0;"><strong>Solution:</strong><br>So we put the animals back in their own search results.<br>Right between the recipes.<br>From food to familiar faces.<br>And save our friends.</p>
                     </div>
-                </div>
-                <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
-                    <img src="images/peta-scallop-ai.gif?v=peta4" alt="Gemini generates a frying pan of scallops" width="684" height="480" style="display: block; width: 100%; height: auto; margin: 0 !important; border-radius: 8px;">
                 </div>
                 <div style="display:block; margin:0 0 22px 12px !important; margin-left:12px !important; width:calc(100% - 12px) !important; max-width:calc(100% - 12px) !important;">
                     <div id="peta-chicken-zoom-box" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
