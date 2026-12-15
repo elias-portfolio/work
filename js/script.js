@@ -211,11 +211,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 </figure>
                 <div style="display:block; margin:0 0 22px 12px !important; margin-left:12px !important; width:calc(100% - 12px) !important; max-width:calc(100% - 12px) !important;">
                     <div id="peta-zoom-box" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
-                    <iframe id="peta-scallop-frame" src="pinterest-scallops/index.html?v=peta20" title="Live scallop feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert sandbox="allow-scripts" style="position:absolute; top:0; left:50%; transform:translate(-50%, -185px) scale(0.46); transform-origin:top center; width:1300px !important; max-width:none !important; height:1333px; border:0; pointer-events:none; overflow:hidden; transition:transform .25s ease;"></iframe>
+                    <iframe id="peta-scallop-frame" src="pinterest-scallops/index.html?v=peta20" title="Live scallop feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert sandbox="allow-scripts" style="position:absolute; top:0; left:50%; transform:translate(-50%, 0) scale(0.46); transform-origin:top center; width:1300px !important; max-width:none !important; height:1333px; border:0; pointer-events:none; overflow:hidden; transition:transform .25s ease;"></iframe>
+                    <div style="position:absolute; left:10px; bottom:10px; z-index:2; display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.86); backdrop-filter:blur(6px); border:1px solid rgba(0,0,0,.08);">
+                        <input id="peta-zoom" type="range" min="0.30" max="0.70" step="0.005" value="0.46" aria-label="Zoom the scallop search results" style="display:block; width:110px; height:16px; margin:0; padding:0; background:transparent; accent-color:#111; cursor:pointer; pointer-events:auto;">
+                        <span aria-hidden="true" style="font-size:10px; line-height:1; font-family:'Suisse','sans-serif'; color:#777; text-transform:none; white-space:nowrap;">zoom</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; margin:12px 0 0 0; max-width:240px;">
-                        <input id="peta-zoom" type="range" min="0.30" max="0.70" step="0.005" value="0.46" aria-label="Zoom the scallop search results" style="display:block; flex:1 1 auto; height:20px; margin:0; padding:0; background:transparent; accent-color:#111; cursor:pointer;">
-                        <span aria-hidden="true" style="font-size:11px; font-family:'Suisse','sans-serif'; color:#888; text-transform:none; white-space:nowrap;">zoom</span>
                     </div>
                 </div>
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
@@ -1062,7 +1062,7 @@ window.initPetaZoom = function () {
     slider.dataset.bound = '1';
     const apply = () => {
         const scale = parseFloat(slider.value) || 0.46;
-        frame.style.transform = 'translate(-50%, -185px) scale(' + scale + ')';
+        frame.style.transform = 'translate(-50%, 0) scale(' + scale + ')';
     };
     slider.addEventListener('input', apply);
     slider.addEventListener('change', apply);
