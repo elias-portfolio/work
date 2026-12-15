@@ -209,6 +209,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     <img src="images/peta-salmon.gif?v=peta5" alt="a salmon swimming in the river" width="480" height="270" style="display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #EBEBEB; background: #ffffff;">
                     <figcaption style="font-size: 13px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #555; margin-top: 8px; line-height: 1.4;">a salmon swimming in the river</figcaption>
                 </figure>
+                <a href="images/peta-scallops-feed.gif?v=peta3" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 22px 12px; border-radius:8px;">
+                    <img src="images/peta-scallops-feed.gif?v=peta3" alt="A live scallop among scallop recipes on Pinterest" width="960" height="802" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
+                </a>
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
                     <h2 style="font-size: 20px; font-family: 'Suisse', 'sans-serif'; font-weight: normal; margin: 0 0 12px 0; text-transform: none;">PETA - SAVE OUR FRIENDS.</h2>
                     <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: #222;"><strong>Background:</strong><br>A quarter of inner-city children have never seen a cow, a sheep, or come face to face with a hen.<br>And when you search for “chicken,” all you get is recipes.</p>
@@ -218,9 +221,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         <p style="margin: 0;"><strong>Solution:</strong><br>So it’s time to change the perception.<br>From food to familiar faces.<br>And save our friends.</p>
                     </div>
                 </div>
-                <a href="images/peta-scallops-feed.gif?v=peta3" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 22px 12px; border-radius:8px;">
-                    <img src="images/peta-scallops-feed.gif?v=peta3" alt="A live scallop among scallop recipes on Pinterest" width="960" height="802" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
-                </a>
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
                     <img src="images/peta-scallop-ai.gif?v=peta4" alt="Gemini generates a frying pan of scallops" width="684" height="480" style="display: block; width: 100%; height: auto; margin: 0 !important; border-radius: 8px;">
                 </div>
