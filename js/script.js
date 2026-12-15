@@ -210,16 +210,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     <figcaption style="font-size: 13px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #555; margin-top: 8px; line-height: 1.4;">a salmon swimming in the river</figcaption>
                 </figure>
                 <div style="display:block; margin:0 0 22px 12px !important; margin-left:12px !important; width:calc(100% - 12px) !important; max-width:calc(100% - 12px) !important;">
-                    <div style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
-                    <iframe src="pinterest-scallops/index.html?v=peta20" title="Live scallop feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert sandbox="allow-scripts" style="position:absolute; top:0; left:50%; transform:translate(-50%, -185px) scale(0.46); transform-origin:top center; width:1300px !important; max-width:none !important; height:1333px; border:0; pointer-events:none; overflow:hidden;"></iframe>
+                    <div id="peta-zoom-box" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
+                    <iframe id="peta-scallop-frame" src="pinterest-scallops/index.html?v=peta20" title="Live scallop feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert sandbox="allow-scripts" style="position:absolute; top:0; left:50%; transform:translate(-50%, -185px) scale(0.46); transform-origin:top center; width:1300px !important; max-width:none !important; height:1333px; border:0; pointer-events:none; overflow:hidden; transition:transform .25s ease;"></iframe>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; margin:12px 0 0 0; max-width:240px;">
+                        <input id="peta-zoom" type="range" min="0.30" max="0.70" step="0.005" value="0.46" aria-label="Zoom the scallop search results" style="display:block; flex:1 1 auto; height:20px; margin:0; padding:0; background:transparent; accent-color:#111; cursor:pointer;">
+                        <span aria-hidden="true" style="font-size:11px; font-family:'Suisse','sans-serif'; color:#888; text-transform:none; white-space:nowrap;">zoom</span>
                     </div>
                 </div>
-                <a href="images/peta-scallops-feed-full.gif?v=peta1" target="_blank" rel="noopener" style="display:block; margin:0 0 22px 12px; max-width:calc(100% - 12px);">
-                    <img src="images/peta-scallops-feed-full.gif?v=peta1" alt="The full, uncropped scallop search results on Pinterest" width="512" height="480" style="display:block; width:100%; height:auto; border-radius:8px;">
-                </a>
-                <a href="images/peta-scallops-feed.gif?v=peta4" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 22px 12px; border-radius:8px;">
-                    <img src="images/peta-scallops-feed.gif?v=peta4" alt="A live scallop among scallop recipes on Pinterest" width="512" height="480" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
-                </a>
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
                     <h2 style="font-size: 20px; font-family: 'Suisse', 'sans-serif'; font-weight: normal; margin: 0 0 12px 0; text-transform: none;">PETA - SAVE OUR FRIENDS.</h2>
                     <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: #222;"><strong>Background:</strong><br>A quarter of inner-city children have never seen a cow, a sheep, or come face to face with a hen.<br>And when you search for “chicken,” all you get is recipes.</p>
@@ -568,6 +566,7 @@ The decode the election campaign mirrored the bewilderment felt across the Ameri
             console.log('Loading content for section:', section);
             contentDisplay.innerHTML = content[section];
             if (section === 'maya' && typeof window.initMayaRows === 'function') window.initMayaRows();
+            if (section === 'peta' && typeof window.initPetaZoom === 'function') window.initPetaZoom();
             if (section === 'edmon' && typeof window.initEdmonSlideshow === 'function') window.initEdmonSlideshow();
             if (section === 'quiz' && typeof window.initJeopardyQuiz === 'function') window.initJeopardyQuiz();
             mediaArea.style.flex = isMobileViewport() ? "1 1 auto" : "0 0 50%";
@@ -1054,3 +1053,18 @@ function pick2amStream() {
     return radioStreams[String(bestKey)];
 }
 
+
+// PETA scallop feed: subtle zoom slider, nothing else interactive.
+window.initPetaZoom = function () {
+    const slider = document.getElementById('peta-zoom');
+    const frame = document.getElementById('peta-scallop-frame');
+    if (!slider || !frame || slider.dataset.bound === '1') return;
+    slider.dataset.bound = '1';
+    const apply = () => {
+        const scale = parseFloat(slider.value) || 0.46;
+        frame.style.transform = 'translate(-50%, -185px) scale(' + scale + ')';
+    };
+    slider.addEventListener('input', apply);
+    slider.addEventListener('change', apply);
+    apply();
+};
