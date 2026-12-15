@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scallops – Pinterest</title>
+<style>
+:root { --red:#e60023; --ink:#111; --muted:#767676; --chip:#e9e9e9; }
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; background:#fff; color:var(--ink);
+  font-family:-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+body { padding-top:80px; }
+button, input { font-family:inherit; }
+
+.topbar { position:fixed; inset:0 0 auto 0; height:80px; background:#fff; display:flex; align-items:center; gap:8px; padding:0 16px; z-index:50; }
+.logo { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; flex:0 0 auto; text-decoration:none; }
+.logo svg { width:26px; height:26px; fill:var(--red); }
+.home { display:flex; align-items:center; gap:4px; background:none; border:none; font:700 16px/1 inherit; color:var(--ink); padding:12px 14px; border-radius:24px; cursor:pointer; white-space:nowrap; }
+.home:hover { background:#f0f0f0; }
+
+.search { flex:1 1 auto; display:flex; align-items:center; gap:8px; height:48px; min-width:120px; max-width:960px; margin:0 auto; background:var(--chip); border-radius:999px; padding:0 8px 0 16px; }
+.search:hover { background:#e1e1e1; }
+.search .mag { flex:0 0 auto; color:#5f5f5f; }
+.search input { flex:1 1 auto; min-width:0; border:none; outline:none; background:transparent; font:400 16px/1 inherit; color:var(--ink); }
+.search .ic { width:40px; height:40px; border-radius:50%; border:none; background:none; display:flex; align-items:center; justify-content:center; color:#333; cursor:pointer; flex:0 0 auto; }
+.search .ic:hover { background:#d7d7d7; }
+
+.right { display:flex; align-items:center; gap:2px; flex:0 0 auto; }
+.iconbtn { width:48px; height:48px; border-radius:50%; border:none; background:none; display:flex; align-items:center; justify-content:center; color:var(--ink); cursor:pointer; }
+.iconbtn:hover { background:#f0f0f0; }
+.avatar { width:32px; height:32px; margin-left:6px; border-radius:50%; overflow:hidden; border:none; padding:0; background:#ddd; cursor:pointer; flex:0 0 auto; }
+.avatar img { display:block; width:100%; height:100%; object-fit:cover; }
+
+main { max-width:1800px; margin:0 auto; padding:0 16px 56px; }
+.tabs { display:flex; align-items:center; gap:4px; padding:6px 4px 14px; }
+.tab { border:none; background:none; font:600 16px/1 inherit; color:var(--ink); padding:10px 14px; border-radius:24px; cursor:pointer; white-space:nowrap; }
+.tab:hover { background:#f0f0f0; }
+.tab.active { background:#111; color:#fff; }
+.filters { margin-left:auto; display:flex; align-items:center; gap:8px; border:none; background:none; font:600 16px/1 inherit; color:var(--ink); padding:10px 14px; border-radius:24px; cursor:pointer; }
+.filters:hover { background:#f0f0f0; }
+
+.feed { column-count:6; column-gap:12px; }
+@media (max-width:1500px) { .feed { column-count:5; } }
+@media (max-width:1200px) { .feed { column-count:4; } }
+@media (max-width:900px)  { .feed { column-count:3; } }
+@media (max-width:600px)  { .feed { column-count:2; } }
+
+.pin { break-inside:avoid; -webkit-column-break-inside:avoid; display:inline-block; width:100%; margin:0 0 18px; }
+.pin-media { position:relative; display:block; border-radius:16px; overflow:hidden; background:#f1f1f1; }
+.pin-media img { display:block; width:100%; height:auto; }
+.pin-media::after { content:""; position:absolute; inset:0; background:rgba(0,0,0,.18); opacity:0; transition:opacity .12s ease; }
+.pin:hover .pin-media::after { opacity:1; }
+.save, .more { position:absolute; z-index:2; opacity:0; transition:opacity .12s ease; }
+.pin:hover .save, .pin:hover .more { opacity:1; }
+.save { top:10px; right:10px; background:var(--red); color:#fff; font:700 14px/1 inherit; padding:10px 14px; border-radius:20px; }
+.more { bottom:10px; right:10px; width:36px; height:36px; border-radius:50%; background:#fff; color:#111; display:flex; align-items:center; justify-content:center; }
+
+.pin-title { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:8px 6px 0; font:600 14px/18px inherit; color:var(--ink); text-decoration:none; }
+.pin-title:hover { text-decoration:underline; }
+.pin-src { margin:2px 6px 0; font:400 12px/16px inherit; color:var(--muted); }
+
+.pin-feature .pin-media { background:#fff; border:1px solid #EBEBEB; box-shadow:0 2px 12px rgba(0, 0, 0, 0.06); }
+.pin-feature .pin-media img { width:100%; height:auto; aspect-ratio:480 / 854; display:block; background:#fff; }
+.pin-feature-row { display:flex; align-items:center; gap:6px; margin:5px 6px 0; font:400 12px/16px inherit; color:var(--muted); }
+.pin-feature-avatar { width:20px; height:20px; border-radius:50%; background:#009ADE; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; overflow:hidden; }
+.pin-feature-brand { color:var(--ink); font-weight:600; }
+
+.toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; background:#fff; color:var(--ink); font:600 14px/1 inherit; padding:12px 16px; border-radius:16px; box-shadow:0 2px 16px rgba(0,0,0,.18); white-space:nowrap; }
+
+.feed { display:flex; align-items:flex-start; gap:12px; column-count:auto !important; }
+.masonry-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; }
+.pin { display:block; width:100%; margin:0 0 18px; }
+</style>
+</head>
+<body>
+<header class="topbar" aria-label="Primary navigation header">
+  <a class="logo" href="https://www.pinterest.com/" aria-label="Pinterest">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>
+  </a>
+  <button class="home" type="button">Home
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <div class="search" role="search">
+    <svg class="mag" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    <input type="text" value="scallops" aria-label="Search" placeholder="Search" spellcheck="false">
+    <button class="ic" type="button" aria-label="Lens">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <button class="ic" type="button" aria-label="Search by voice">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+  </div>
+  <div class="right">
+    <button class="iconbtn" type="button" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <button class="iconbtn" type="button" aria-label="Messages">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button class="iconbtn" type="button" aria-label="Accounts and more options">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <button class="avatar" type="button" aria-label="Your profile"><img src="avatar.jpg" alt="Your profile"></button>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs" aria-label="Search filter">
+    <button class="tab active" type="button" aria-pressed="true">All Pins</button>
+    <button class="tab" type="button" aria-pressed="false">Videos</button>
+    <button class="tab" type="button" aria-pressed="false">Boards</button>
+    <button class="tab" type="button" aria-pressed="false">Profiles</button>
+    <button class="filters" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      Filters
+    </button>
+  </nav>
+
+  <section class="feed" id="scallop-feed" aria-label="scallops pins"></section><div id="scallop-pool" hidden>
+<article class="pin compact-top">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShy8CAXUnBaRZuYiEcF4KEbYAgn2YpodRvAYM5n5rOD9RDiM/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallop &amp; Champagne Gratin – pin på Pinterest">
+          <img src="images/038-scallop-champagne-gratin.jpg" alt="Scallop &amp; Champagne Gratin" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShy8CAXUnBaRZuYiEcF4KEbYAgn2YpodRvAYM5n5rOD9RDiM/" target="_blank" rel="noopener">Scallop &amp; Champagne Gratin</a>
+        <div class="pin-src">sniper6oo</div>
+      </article>
+<article class="pin pin-feature" data-feature="peta-save-our-friends">
+        <a class="pin-media" href="https://www.peta.org/" target="_blank" rel="noopener" tabindex="-1" aria-label="Save our friends – Promoted by PETA">
+          <img src="peta-scallop-loop.gif?v=3" alt="Save our friends — PETA" width="480" height="854">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.peta.org/" target="_blank" rel="noopener">Save our friends</a>
+        <div class="pin-feature-row">
+          <span class="pin-feature-avatar" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="10" fill="#009ADE"/><text x="10" y="12.2" text-anchor="middle" fill="#FFFFFF" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="6.1" font-weight="800" font-style="italic" letter-spacing="-0.2">PETA</text></svg></span>
+          <span>Promoted by <span class="pin-feature-brand">PETA</span></span>
+        </div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShz6gaLyxoLd_N1VcAxkZBS3HuD5yB2heEDzUF07_CjwyPE/" target="_blank" rel="noopener" tabindex="-1" aria-label="Panko Crusted Sea Scallops – pin på Pinterest">
+          <img src="images/001-scallop-dish.jpg" alt="Panko Crusted Sea Scallops" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShz6gaLyxoLd_N1VcAxkZBS3HuD5yB2heEDzUF07_CjwyPE/" target="_blank" rel="noopener">Panko Crusted Sea Scallops</a>
+        <div class="pin-src">recipes.anovaculinary.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyYUEqWTu7Gqz5HMsEKcLZWQXeTuP3ecCyjQnviuDEA_cTb/" target="_blank" rel="noopener" tabindex="-1" aria-label="34 easy Scandinavian recipes – pin på Pinterest">
+          <img src="images/002-34-easy-scandinavian-recipes.jpg" alt="34 easy Scandinavian recipes" width="700" height="910">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyYUEqWTu7Gqz5HMsEKcLZWQXeTuP3ecCyjQnviuDEA_cTb/" target="_blank" rel="noopener">34 easy Scandinavian recipes</a>
+        <div class="pin-src">olivemagazine.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShx_y7IXNqzWLMzkg6hfowxyo7bwyzCP-4heqzO9sOzKVkFd/" target="_blank" rel="noopener" tabindex="-1" aria-label="Roasted scallop with pickled carrots &amp; nasturtiums – pin på Pinterest">
+          <img src="images/006-roasted-scallop-with-pickled-carrots-nasturtiums.jpg" alt="Roasted scallop with pickled carrots &amp; nasturtiums" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShx_y7IXNqzWLMzkg6hfowxyo7bwyzCP-4heqzO9sOzKVkFd/" target="_blank" rel="noopener">Roasted scallop with pickled carrots &amp; nasturtiums</a>
+        <div class="pin-src">greatbritishchefs.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShy1ztww3IJPeOA9hlb-37DACg1di-gkNKOeONLRFMMa_O1y/" target="_blank" rel="noopener" tabindex="-1" aria-label="Creamy Parmesan Scallops – pin på Pinterest">
+          <img src="images/008-14k-views-159-reactions-creamy-parmesan-scallops.jpg" alt="Creamy Parmesan Scallops" width="675" height="1200">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShy1ztww3IJPeOA9hlb-37DACg1di-gkNKOeONLRFMMa_O1y/" target="_blank" rel="noopener">Creamy Parmesan Scallops</a>
+        <div class="pin-src">facebook.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwWHhMjsOfsFHcpNSGMZaxOXNQ-1GRAsDHmjcSvVybguFr2/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops with Quinoa &amp; Apple Salad – pin på Pinterest">
+          <img src="images/009-seared-scallops-with-quinoa-and-apple-salad-butt.jpg" alt="Seared Scallops with Quinoa &amp; Apple Salad" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwWHhMjsOfsFHcpNSGMZaxOXNQ-1GRAsDHmjcSvVybguFr2/" target="_blank" rel="noopener">Seared Scallops with Quinoa &amp; Apple Salad</a>
+        <div class="pin-src">athoughtforfood.net</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShw97_8k-QyJqk2PAiMY8TWuny7pbktSBeAwkah2dB-6QYWExQ/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallops a la Chalaca – Peruvian Lime &amp; Onion – pin på Pinterest">
+          <img src="images/011-scallops-a-la-chalaca-peruvian-lime-and-onion-to.jpg" alt="Scallops a la Chalaca – Peruvian Lime &amp; Onion" width="736" height="1318">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShw97_8k-QyJqk2PAiMY8TWuny7pbktSBeAwkah2dB-6QYWExQ/" target="_blank" rel="noopener">Scallops a la Chalaca – Peruvian Lime &amp; Onion</a>
+        <div class="pin-src">honestcooking.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShy4J-DYOXxkxRjOfZzwMSwBAiyWiOq4ga4vtVGxLfT53_Gp/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops with Pomegranate &amp; Meyer Lemon – pin på Pinterest">
+          <img src="images/012-seared-scallops-with-pomegranate-and-meyer-lemon.jpg" alt="Seared Scallops with Pomegranate &amp; Meyer Lemon" width="598" height="900">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShy4J-DYOXxkxRjOfZzwMSwBAiyWiOq4ga4vtVGxLfT53_Gp/" target="_blank" rel="noopener">Seared Scallops with Pomegranate &amp; Meyer Lemon</a>
+        <div class="pin-src">foodandwine.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwC0Ak2HiMetfBo5PZ3St8VXaTFy_RE216UlJ7DmjdsolTB/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallops, pea purée, shoots &amp; cumin foam – pin på Pinterest">
+          <img src="images/013-scallop-dish.jpg" alt="Scallops, pea purée, shoots &amp; cumin foam" width="597" height="768">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwC0Ak2HiMetfBo5PZ3St8VXaTFy_RE216UlJ7DmjdsolTB/" target="_blank" rel="noopener">Scallops, pea purée, shoots &amp; cumin foam</a>
+        <div class="pin-src">greatbritishchefs.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxrPEBGoaYDrPMQQIFCMJKz6CH9pXfDSZ2xdom7ubhpvqM/" target="_blank" rel="noopener" tabindex="-1" aria-label="Garlic Butter Baked Scallops – pin på Pinterest">
+          <img src="images/017-scallop-dish.jpg" alt="Garlic Butter Baked Scallops" width="735" height="1102">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxrPEBGoaYDrPMQQIFCMJKz6CH9pXfDSZ2xdom7ubhpvqM/" target="_blank" rel="noopener">Garlic Butter Baked Scallops</a>
+        <div class="pin-src">share.google</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyVGUQK0fGTjDaiksIRK3yx3OvtwwpAPzG7QuG2LLyV1pY0/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallop, Farro, Micro Greens &amp; Lemon Basil Sauce – pin på Pinterest">
+          <img src="images/019-scallop-dish.jpg" alt="Scallop, Farro, Micro Greens &amp; Lemon Basil Sauce" width="580" height="870">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyVGUQK0fGTjDaiksIRK3yx3OvtwwpAPzG7QuG2LLyV1pY0/" target="_blank" rel="noopener">Scallop, Farro, Micro Greens &amp; Lemon Basil Sauce</a>
+        <div class="pin-src">widyahalim</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShz1OX-pfRTQ4RaUIHyT6uJoPBe6aXdI2DCyi3t9lhTwsM742g/" target="_blank" rel="noopener" tabindex="-1" aria-label="Gegrilde coquilles met zomerse elegantie – pin på Pinterest">
+          <img src="images/021-gegrilde-coquilles-verfijnd-gerecht-met-zomerse-.jpg" alt="Gegrilde coquilles met zomerse elegantie" width="736" height="920">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShz1OX-pfRTQ4RaUIHyT6uJoPBe6aXdI2DCyi3t9lhTwsM742g/" target="_blank" rel="noopener">Gegrilde coquilles met zomerse elegantie</a>
+        <div class="pin-src">worldofnix.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShznNj6PNvecFKj_DjBXGe7mpAthncrO1blSCZwPCdXu3yqJ/" target="_blank" rel="noopener" tabindex="-1" aria-label="Pan Seared Scallops – pin på Pinterest">
+          <img src="images/023-pan-seared-scallops.jpg" alt="Pan Seared Scallops" width="735" height="1102">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShznNj6PNvecFKj_DjBXGe7mpAthncrO1blSCZwPCdXu3yqJ/" target="_blank" rel="noopener">Pan Seared Scallops</a>
+        <div class="pin-src">girlcarnivore.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyajBIXJ7pyLCvPkCCl0ABXfJvnRj5yvaAzkZ2vs4wBtCzy/" target="_blank" rel="noopener" tabindex="-1" aria-label="Vadouvan Carrot Puree with Seared Scallops – pin på Pinterest">
+          <img src="images/025-vadouvan-carrot-puree-with-seared-scallops-wild-.jpg" alt="Vadouvan Carrot Puree with Seared Scallops" width="736" height="1101">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyajBIXJ7pyLCvPkCCl0ABXfJvnRj5yvaAzkZ2vs4wBtCzy/" target="_blank" rel="noopener">Vadouvan Carrot Puree with Seared Scallops</a>
+        <div class="pin-src">wildgreensandsardines.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwi5Uf9i_JGAY5kqh98km7vnSsw70XkRq2E5y8W-k5n0h3m/" target="_blank" rel="noopener" tabindex="-1" aria-label="Golden Scallops with Citrus Beurre Blanc – pin på Pinterest">
+          <img src="images/026-scallop-dish.jpg" alt="Golden Scallops with Citrus Beurre Blanc" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwi5Uf9i_JGAY5kqh98km7vnSsw70XkRq2E5y8W-k5n0h3m/" target="_blank" rel="noopener">Golden Scallops with Citrus Beurre Blanc</a>
+        <div class="pin-src">dchampendalgmailcom</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxX4z1GEyRcG_JDszeRATx1kczv5H1jlD5Qzlzs6oN4im3o/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallop crudo – pin på Pinterest">
+          <img src="images/029-scallop-dish.jpg" alt="Scallop crudo" width="360" height="640">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxX4z1GEyRcG_JDszeRATx1kczv5H1jlD5Qzlzs6oN4im3o/" target="_blank" rel="noopener">Scallop crudo</a>
+        <div class="pin-src">instagram.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzNhh0Xj6OePWdS3jYBrizyF1b7ltgz1PPcsamKFIf74VoMRg/" target="_blank" rel="noopener" tabindex="-1" aria-label="Perfectly Seared Scallops – pin på Pinterest">
+          <img src="images/030-scallops-recipe.jpg" alt="Perfectly Seared Scallops" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzNhh0Xj6OePWdS3jYBrizyF1b7ltgz1PPcsamKFIf74VoMRg/" target="_blank" rel="noopener">Perfectly Seared Scallops</a>
+        <div class="pin-src">muncherecipes</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwQP1PHxeLTkLpvn3WVixvRD3Zcp9wyt_RJO1AJb78h-zmJzg/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops: Golden Luxury on White Porcelain – pin på Pinterest">
+          <img src="images/033-seared-scallops-golden-luxury-on-white-porcelain.jpg" alt="Seared Scallops: Golden Luxury on White Porcelain" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwQP1PHxeLTkLpvn3WVixvRD3Zcp9wyt_RJO1AJb78h-zmJzg/" target="_blank" rel="noopener">Seared Scallops: Golden Luxury on White Porcelain</a>
+        <div class="pin-src">sawiralab</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyh9cveA5-NlGSthNH680mmKpGqzwdlqpsj7NcvJ4yNM9Bq/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallops with Orange, Basil and Caper Dressing – pin på Pinterest">
+          <img src="images/035-scallop-dish.jpg" alt="Scallops with Orange, Basil and Caper Dressing" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyh9cveA5-NlGSthNH680mmKpGqzwdlqpsj7NcvJ4yNM9Bq/" target="_blank" rel="noopener">Scallops with Orange, Basil and Caper Dressing</a>
+        <div class="pin-src">thehappyfoodie.co.uk</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShywdS_fzX6-KY0IlaroXtq-kxtYh6BuTEhyYybD4WSSjWc/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops, Shaved Fennel &amp; Grapefruit – pin på Pinterest">
+          <img src="images/037-seared-scallops-shaved-fennel-and-grapefruit-rec.jpg" alt="Seared Scallops, Shaved Fennel &amp; Grapefruit" width="682" height="1024">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShywdS_fzX6-KY0IlaroXtq-kxtYh6BuTEhyYybD4WSSjWc/" target="_blank" rel="noopener">Seared Scallops, Shaved Fennel &amp; Grapefruit</a>
+        <div class="pin-src">kj.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzXkB3UEZZ-B5zB6B1QHMBuG7qdB_8G5BMYBKnKchi5oZCJ/" target="_blank" rel="noopener" tabindex="-1" aria-label="Sheet Pan Crispy Scallop Sliders – pin på Pinterest">
+          <img src="images/041-scallop-dish.jpg" alt="Sheet Pan Crispy Scallop Sliders" width="600" height="750">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzXkB3UEZZ-B5zB6B1QHMBuG7qdB_8G5BMYBKnKchi5oZCJ/" target="_blank" rel="noopener">Sheet Pan Crispy Scallop Sliders</a>
+        <div class="pin-src">facebook.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyNjFY0vKEfSUywmJCXq--yRZoYfJmDaw-bxsXjxaCDY7rwAg/" target="_blank" rel="noopener" tabindex="-1" aria-label="Healthy Cast Iron Pan Seared Scallops – pin på Pinterest">
+          <img src="images/039-healthy-cast-iron-pan-seared-scallops.jpg" alt="Healthy Cast Iron Pan Seared Scallops" width="736" height="920">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyNjFY0vKEfSUywmJCXq--yRZoYfJmDaw-bxsXjxaCDY7rwAg/" target="_blank" rel="noopener">Healthy Cast Iron Pan Seared Scallops</a>
+        <div class="pin-src">goodforrecipes.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzTL3BYuhT83dvPBJwR7iBtPw5ToEoGwJDqkdqcAId_HUNW/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops with Romesco Sauce – pin på Pinterest">
+          <img src="images/045-seared-scallops-with-romesco-sauce.jpg" alt="Seared Scallops with Romesco Sauce" width="736" height="1106">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzTL3BYuhT83dvPBJwR7iBtPw5ToEoGwJDqkdqcAId_HUNW/" target="_blank" rel="noopener">Seared Scallops with Romesco Sauce</a>
+        <div class="pin-src">savorthebest.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShw_sKIATlmP7negOWpRqIjUgG-ZvBGrDxCmF4fKG2-YGSJ-/" target="_blank" rel="noopener" tabindex="-1" aria-label="Gourmet Seared Scallops – pin på Pinterest">
+          <img src="images/048-gourmet-seared-scallops-recipe-a-taste-of-luxury.jpg" alt="Gourmet Seared Scallops" width="560" height="996">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShw_sKIATlmP7negOWpRqIjUgG-ZvBGrDxCmF4fKG2-YGSJ-/" target="_blank" rel="noopener">Gourmet Seared Scallops</a>
+        <div class="pin-src">trungnt12</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwSjS7CQ6QFT29T0T7cOSlkUSlsd-Xe7znT8dOG4vaBrzo/" target="_blank" rel="noopener" tabindex="-1" aria-label="Spinach Parmesan Risotto with Seared Scallops – pin på Pinterest">
+          <img src="images/053-spinach-parmesan-risotto-with-seared-scallops-an.jpg" alt="Spinach Parmesan Risotto with Seared Scallops" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwSjS7CQ6QFT29T0T7cOSlkUSlsd-Xe7znT8dOG4vaBrzo/" target="_blank" rel="noopener">Spinach Parmesan Risotto with Seared Scallops</a>
+        <div class="pin-src">fox.dailyhabit.me</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShw-evCyPSIvY4H6w9wd_jWG7IWjfuu9oZyTByrp8mvAavmU/" target="_blank" rel="noopener" tabindex="-1" aria-label="Orange Soy Glazed Scallops – pin på Pinterest">
+          <img src="images/056-scallop-dish.jpg" alt="Orange Soy Glazed Scallops" width="450" height="661">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShw-evCyPSIvY4H6w9wd_jWG7IWjfuu9oZyTByrp8mvAavmU/" target="_blank" rel="noopener">Orange Soy Glazed Scallops</a>
+        <div class="pin-src">dudesup</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxp_2eyvAzX3pRR406BiDRyrVXkUeBIUpVr_cHAFklLWpHA/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops &amp; Vanilla Bean Beurre Blanc – pin på Pinterest">
+          <img src="images/057-scallop-dish.jpg" alt="Seared Scallops &amp; Vanilla Bean Beurre Blanc" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxp_2eyvAzX3pRR406BiDRyrVXkUeBIUpVr_cHAFklLWpHA/" target="_blank" rel="noopener">Seared Scallops &amp; Vanilla Bean Beurre Blanc</a>
+        <div class="pin-src">alberts2233</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxD7LLasYwA4tOpLdfLCL6FaV64ZcTjxfs8SwMZnGM3WZlo/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops with Pea Sauce – pin på Pinterest">
+          <img src="images/059-seared-scallops-with-pea-sauce.jpg" alt="Seared Scallops with Pea Sauce" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxD7LLasYwA4tOpLdfLCL6FaV64ZcTjxfs8SwMZnGM3WZlo/" target="_blank" rel="noopener">Seared Scallops with Pea Sauce</a>
+        <div class="pin-src">feastingathome.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwub5qeQbH35p0HQYCtHwqlxWV4oca77G6a0ZDdG_wCAC_OTg/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops with Sweet Corn Purée &amp; Bacon – pin på Pinterest">
+          <img src="images/060-seared-scallops-with-sweet-corn-pur-e-and-bacon.jpg" alt="Seared Scallops with Sweet Corn Purée &amp; Bacon" width="736" height="1349">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwub5qeQbH35p0HQYCtHwqlxWV4oca77G6a0ZDdG_wCAC_OTg/" target="_blank" rel="noopener">Seared Scallops with Sweet Corn Purée &amp; Bacon</a>
+        <div class="pin-src">rhythmofthehome.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxKB3q_FS43yaWOq6yAxg9iVIgZ_0fTUV_Zl87Dlbz-pKA7yQ/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallops with Pea Puree – pin på Pinterest">
+          <img src="images/061-scallops-with-pea-puree-from-the-chef-at-fairmon.jpg" alt="Scallops with Pea Puree" width="736" height="1318">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxKB3q_FS43yaWOq6yAxg9iVIgZ_0fTUV_Zl87Dlbz-pKA7yQ/" target="_blank" rel="noopener">Scallops with Pea Puree</a>
+        <div class="pin-src">honestcooking.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxcYDAuz2rT6K2EXrd7I3GziHeJbqU2P4jERXkbXRRCk767/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallops on sweet corn purée – pin på Pinterest">
+          <img src="images/063-scallop-dish.jpg" alt="Scallops on sweet corn purée" width="736" height="920">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxcYDAuz2rT6K2EXrd7I3GziHeJbqU2P4jERXkbXRRCk767/" target="_blank" rel="noopener">Scallops on sweet corn purée</a>
+        <div class="pin-src">instagram.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzph87Tt1MJsmy9NzBCPIJaqoIbauEu_OhBtKiS_CcaVscy/" target="_blank" rel="noopener" tabindex="-1" aria-label="Perfect Seared Scallops with Citrus Butter – pin på Pinterest">
+          <img src="images/064-perfect-seared-scallops-with-citrus-butter-le-pe.jpg" alt="Perfect Seared Scallops with Citrus Butter" width="683" height="1024">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzph87Tt1MJsmy9NzBCPIJaqoIbauEu_OhBtKiS_CcaVscy/" target="_blank" rel="noopener">Perfect Seared Scallops with Citrus Butter</a>
+        <div class="pin-src">lepetiteats.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzeYQjpYu8zZyIm3-HHYheavYW_GnvKDIz-p8TAfWtrOQhv/" target="_blank" rel="noopener" tabindex="-1" aria-label="Golden Seared Scallops with Lemon Butter – pin på Pinterest">
+          <img src="images/066-golden-seared-scallops-with-lemon-butter-perfect.jpg" alt="Golden Seared Scallops with Lemon Butter" width="560" height="996">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzeYQjpYu8zZyIm3-HHYheavYW_GnvKDIz-p8TAfWtrOQhv/" target="_blank" rel="noopener">Golden Seared Scallops with Lemon Butter</a>
+        <div class="pin-src">jenm2210</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxYNlLKGA928Di6VrnWhf2ZaVfsRN4Z43Dz0r4f-4_2SGnC/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Scallops with Cauliflower Purée – pin på Pinterest">
+          <img src="images/067-5-easy-romantic-dinner-recipes-for-two.jpg" alt="Seared Scallops with Cauliflower Purée" width="648" height="972">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxYNlLKGA928Di6VrnWhf2ZaVfsRN4Z43Dz0r4f-4_2SGnC/" target="_blank" rel="noopener">Seared Scallops with Cauliflower Purée</a>
+        <div class="pin-src">craftriver.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzvS60sXEbWywIdRiDxE78-pdJXT-rl5P62zPO7QvjtdnFM/" target="_blank" rel="noopener" tabindex="-1" aria-label="Coquilles Saint-Jacques flambées au Calvados – pin på Pinterest">
+          <img src="images/069-en-recette-coquilles-saint-jacques-flamb-es-au-c.jpg" alt="Coquilles Saint-Jacques flambées au Calvados" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzvS60sXEbWywIdRiDxE78-pdJXT-rl5P62zPO7QvjtdnFM/" target="_blank" rel="noopener">Coquilles Saint-Jacques flambées au Calvados</a>
+        <div class="pin-src">facebook.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwn4oFWBRrbci0Cs7dBFmz6-BuWLwK6_Z_EYixmyU08uToTzQ/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Garlic Lemon Butter Scallops – pin på Pinterest">
+          <img src="images/070-seared-garlic-lemon-butter-scallops.jpg" alt="Seared Garlic Lemon Butter Scallops" width="616" height="933">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwn4oFWBRrbci0Cs7dBFmz6-BuWLwK6_Z_EYixmyU08uToTzQ/" target="_blank" rel="noopener">Seared Garlic Lemon Butter Scallops</a>
+        <div class="pin-src">LeilaRecipesOfficial</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyD6zz8oxd1wTKqtn3RZ5QgVCzE_rrr6L94R7qU1x2_qGNN/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared Sea Scallops with Smoky Sweet Corn Puree – pin på Pinterest">
+          <img src="images/071-seared-sea-scallops-with-smoky-sweet-corn-puree.jpg" alt="Seared Sea Scallops with Smoky Sweet Corn Puree" width="736" height="1010">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyD6zz8oxd1wTKqtn3RZ5QgVCzE_rrr6L94R7qU1x2_qGNN/" target="_blank" rel="noopener">Seared Sea Scallops with Smoky Sweet Corn Puree</a>
+        <div class="pin-src">fromachefskitchen.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShz_PHfzsg2GxQIwbQ8IKyyDYVqSDh2r2KKLkw1ojBbPf8fG_A/" target="_blank" rel="noopener" tabindex="-1" aria-label="Pan-Seared Scallops with Brown Butter &amp; Capers – pin på Pinterest">
+          <img src="images/073-pan-seared-scallops-with-brown-butter-and-capers.jpg" alt="Pan-Seared Scallops with Brown Butter &amp; Capers" width="736" height="1318">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShz_PHfzsg2GxQIwbQ8IKyyDYVqSDh2r2KKLkw1ojBbPf8fG_A/" target="_blank" rel="noopener">Pan-Seared Scallops with Brown Butter &amp; Capers</a>
+        <div class="pin-src">hikinginbigsur.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyZdVmRiizT_D1jtswIil7jjsn8-dpGKWY-OTtSIeEcYIcu7Q/" target="_blank" rel="noopener" tabindex="-1" aria-label="How to Sear Scallops Like a Chef – pin på Pinterest">
+          <img src="images/077-how-to-sear-scallops-like-a-chef.jpg" alt="How to Sear Scallops Like a Chef" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyZdVmRiizT_D1jtswIil7jjsn8-dpGKWY-OTtSIeEcYIcu7Q/" target="_blank" rel="noopener">How to Sear Scallops Like a Chef</a>
+        <div class="pin-src">chefkaimarlow</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxAIUaiS7797sDuuApD1LycE_kDp9iRU_B7i2RGL2L6TbH6/" target="_blank" rel="noopener" tabindex="-1" aria-label="Chilli-Soy Scallops with Spring Onion – pin på Pinterest">
+          <img src="images/079-chilli-soy-scallops-with-spring-onion-asian-fusi.jpg" alt="Chilli-Soy Scallops with Spring Onion" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxAIUaiS7797sDuuApD1LycE_kDp9iRU_B7i2RGL2L6TbH6/" target="_blank" rel="noopener">Chilli-Soy Scallops with Spring Onion</a>
+        <div class="pin-src">thefishsociety.co.uk</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxZlHewnMox8octRxc5ef9AchJnuyCQCgvk14lZuVY9nznHog/" target="_blank" rel="noopener" tabindex="-1" aria-label="Golden Seared Scallops with Lemon Butter – pin på Pinterest">
+          <img src="images/080-golden-seared-scallops-with-lemon-butter.jpg" alt="Golden Seared Scallops with Lemon Butter" width="736" height="1097">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxZlHewnMox8octRxc5ef9AchJnuyCQCgvk14lZuVY9nznHog/" target="_blank" rel="noopener">Golden Seared Scallops with Lemon Butter</a>
+        <div class="pin-src">apinchofadventure.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShwtwTszVwWxSAddeeUgEnRwhr1zi2x5LEf-wEUNHZimqTWe3A/" target="_blank" rel="noopener" tabindex="-1" aria-label="Prawn and Scallop Bisque – pin på Pinterest">
+          <img src="images/081-scallop-dish.jpg" alt="Prawn and Scallop Bisque" width="736" height="1308">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShwtwTszVwWxSAddeeUgEnRwhr1zi2x5LEf-wEUNHZimqTWe3A/" target="_blank" rel="noopener">Prawn and Scallop Bisque</a>
+        <div class="pin-src">instagram.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyip0-RUl0CyPSCIJ52UszIT5fHwSRiauGm188PtByhyBw/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallop Carpaccio with Ginger-Chive Pesto – pin på Pinterest">
+          <img src="images/083-scallop-dish.jpg" alt="Scallop Carpaccio with Ginger-Chive Pesto" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyip0-RUl0CyPSCIJ52UszIT5fHwSRiauGm188PtByhyBw/" target="_blank" rel="noopener">Scallop Carpaccio with Ginger-Chive Pesto</a>
+        <div class="pin-src">foodandwine.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxV2R85jYKNeTrXcjxaoYUp08D-D1EKRHJjU-C0wbxltLFd/" target="_blank" rel="noopener" tabindex="-1" aria-label="Cajun Scallops in Creamy Sauce – pin på Pinterest">
+          <img src="images/086-scallop-dish.jpg" alt="Cajun Scallops in Creamy Sauce" width="512" height="640">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxV2R85jYKNeTrXcjxaoYUp08D-D1EKRHJjU-C0wbxltLFd/" target="_blank" rel="noopener">Cajun Scallops in Creamy Sauce</a>
+        <div class="pin-src">djohnson2115</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyGiFTdRoaAJtPAR4NnNaEAZYkKdt---5kUExY8FcFPyQyz/" target="_blank" rel="noopener" tabindex="-1" aria-label="Scallops with Lapsang Souchong Infused Cream – pin på Pinterest">
+          <img src="images/089-scallops-with-lapsang-souchong-infused-cream-car.jpg" alt="Scallops with Lapsang Souchong Infused Cream" width="736" height="920">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyGiFTdRoaAJtPAR4NnNaEAZYkKdt---5kUExY8FcFPyQyz/" target="_blank" rel="noopener">Scallops with Lapsang Souchong Infused Cream</a>
+        <div class="pin-src">primalwellness.coach</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShxUIx2a3cQ3Dcmx-zpW8I40Ucri9cjmwnAITc6KTqmME_RO/" target="_blank" rel="noopener" tabindex="-1" aria-label="Seared to golden perfection – pin på Pinterest">
+          <img src="images/092-scallop-dish.jpg" alt="Seared to golden perfection" width="736" height="736">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShxUIx2a3cQ3Dcmx-zpW8I40Ucri9cjmwnAITc6KTqmME_RO/" target="_blank" rel="noopener">Seared to golden perfection</a>
+        <div class="pin-src">instagram.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShzia8Lb0BQOW1QuHuTS89upoMe-eBZUht6b8-EfiEHl03rv/" target="_blank" rel="noopener" tabindex="-1" aria-label="Sesame Scallops with Honey Soy Glaze – pin på Pinterest">
+          <img src="images/094-recipe-sesame-scallops-with-honey-soy-glaze-and-.jpg" alt="Sesame Scallops with Honey Soy Glaze" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShzia8Lb0BQOW1QuHuTS89upoMe-eBZUht6b8-EfiEHl03rv/" target="_blank" rel="noopener">Sesame Scallops with Honey Soy Glaze</a>
+        <div class="pin-src">wozzkitchencreations.com</div>
+      </article>
+<article class="pin">
+        <a class="pin-media" href="https://www.pinterest.com/pin/e1_AfqPShyBlnQamZz8yL5FIA99zb5qnq2oKdm6jfPi2x4jp3Ojios/" target="_blank" rel="noopener" tabindex="-1" aria-label="Butter-Basted Scallops with Apple Cider Brown Butter – pin på Pinterest">
+          <img src="images/095-butter-basted-scallops-with-apple-cider-brown-bu.jpg" alt="Butter-Basted Scallops with Apple Cider Brown Butter" width="736" height="1104">
+          <span class="save">Save</span>
+          <span class="more" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+        </a>
+        <a class="pin-title" href="https://www.pinterest.com/pin/e1_AfqPShyBlnQamZz8yL5FIA99zb5qnq2oKdm6jfPi2x4jp3Ojios/" target="_blank" rel="noopener">Butter-Basted Scallops with Apple Cider Brown Butter</a>
+        <div class="pin-src">gardenandgun.com</div>
+      </article>
+</div>
+<script>
+(function(){
+  const feed = document.getElementById('scallop-feed');
+  const pool = Array.from(document.querySelectorAll('#scallop-pool > article'));
+  const topCard = pool.find(el => el.classList.contains('compact-top'));
+  const featureCard = pool.find(el => el.dataset.feature === 'peta-save-our-friends');
+  const others = pool.filter(el => el !== topCard && el !== featureCard);
+  let lastCols = 0;
+
+  function getCols(w){
+    if (w <= 600) return 2;
+    if (w <= 900) return 3;
+    if (w <= 1200) return 4;
+    if (w <= 1760) return 5;
+    return 6;
+  }
+
+  function render(){
+    const colsCount = getCols(window.innerWidth);
+    if (colsCount === lastCols) return;
+    lastCols = colsCount;
+    const midCol = colsCount === 2 ? 1 : Math.floor((colsCount - 1) / 2);
+    feed.innerHTML = '';
+    const cols = [];
+    for (let i = 0; i < colsCount; i++) {
+      const c = document.createElement('div');
+      c.className = 'masonry-col';
+      feed.appendChild(c);
+      cols.push(c);
+    }
+    cols[midCol].appendChild(topCard);
+    cols[midCol].appendChild(featureCard);
+
+    let idx = 0;
+    for (let row = 0; row < 2; row++) {
+      for (let c = 0; c < colsCount; c++) {
+        if (c === midCol) continue;
+        if (idx < others.length) cols[c].appendChild(others[idx++]);
+      }
+    }
+    if (idx < others.length) cols[midCol].appendChild(others[idx++]);
+    let c = 0;
+    while (idx < others.length) {
+      cols[c % colsCount].appendChild(others[idx++]);
+      c++;
+    }
+  }
+
+  render();
+  window.addEventListener('resize', render);
+})();
+</script>
+
+</main>
+
+<div class="toast" role="status">Showing more search results for scallops</div>
+<!-- Mockup: Pinterest search results for "scallops", 48 pins. Images from i.pinimg.com (Pinterest CDN), metadata in pins.json. -->
+<!-- Annonsplats för ett sponsrat kort: kopiera en <article class="pin">, lägg till <span class="save">Sponsored</span> eller egen label i pin-meta. -->
+</body>
+</html>

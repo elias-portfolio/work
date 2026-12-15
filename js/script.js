@@ -209,6 +209,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     <img src="images/peta-salmon.gif?v=peta5" alt="a salmon swimming in the river" width="480" height="270" style="display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #EBEBEB; background: #ffffff;">
                     <figcaption style="font-size: 13px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #555; margin-top: 8px; line-height: 1.4;">a salmon swimming in the river</figcaption>
                 </figure>
+                <div style="display:block; margin:0 0 22px 12px !important; margin-left:12px !important; width:calc(100% - 12px) !important; max-width:calc(100% - 12px) !important;">
+                    <div style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
+                    <iframe src="pinterest-scallops/index.html?v=peta20" title="Live scallop feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert sandbox="allow-scripts" style="position:absolute; top:0; left:50%; transform:translate(-50%, -185px) scale(0.46); transform-origin:top center; width:1300px !important; max-width:none !important; height:1333px; border:0; pointer-events:none; overflow:hidden;"></iframe>
+                    </div>
+                </div>
                 <a href="images/peta-scallops-feed-full.gif?v=peta1" target="_blank" rel="noopener" style="display:block; margin:0 0 22px 12px; max-width:calc(100% - 12px);">
                     <img src="images/peta-scallops-feed-full.gif?v=peta1" alt="The full, uncropped scallop search results on Pinterest" width="512" height="480" style="display:block; width:100%; height:auto; border-radius:8px;">
                 </a>
