@@ -230,6 +230,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div style="font-size: 16px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #111; line-height: 1.55; margin: 0 0 24px 12px; max-width: calc(100% - 12px);">
                     <img src="images/peta-scallop-ai.gif?v=peta4" alt="Gemini generates a frying pan of scallops" width="684" height="480" style="display: block; width: 100%; height: auto; margin: 0 !important; border-radius: 8px;">
                 </div>
+                <div style="display:block; margin:0 0 22px 12px !important; margin-left:12px !important; width:calc(100% - 12px) !important; max-width:calc(100% - 12px) !important;">
+                    <div id="peta-chicken-zoom-box" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
+                    <iframe id="peta-chicken-frame" src="pinterest-chicken/index.html?cols=5&v=peta4" width="1300" height="6000" data-focus-y="420" title="Live chicken feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert style="position:absolute; top:0; left:50%; margin-left:-650px; transform:translate(0, 0) scale(0.46); transform-origin:top left; width:1300px !important; max-width:none !important; height:6000px; border:0; pointer-events:none; overflow:hidden;"></iframe>
+                    <div style="position:absolute; left:10px; bottom:10px; z-index:2; display:flex; align-items:center; gap:8px; padding:5px 9px; border-radius:999px; background:rgba(255,255,255,.34); backdrop-filter:blur(3px); border:1px solid rgba(0,0,0,.05); transition:background .2s ease, opacity .2s ease; opacity:.75;">
+                        <input id="peta-chicken-zoom" type="range" min="0.30" max="0.70" step="0.005" value="0.46" aria-label="Zoom the chicken search results" style="display:block; width:104px; height:14px; margin:0; padding:0; background:transparent; accent-color:rgba(17,17,17,.72); cursor:pointer; pointer-events:auto;">
+                        <span aria-hidden="true" style="font-size:10px; line-height:1; font-family:'Suisse','sans-serif'; color:rgba(80,80,80,.7); text-transform:none; white-space:nowrap;">zoom</span>
+                    </div>
+                    </div>
+                </div>
                 <a href="images/peta-chicken-hq.gif?v=peta11" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 36px 12px; border-radius:8px;">
                     <img src="images/peta-chicken-hq.gif?v=peta11" alt="A live hen among chicken recipes on Pinterest" width="1464" height="1080" loading="lazy" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
                 </a>
@@ -1054,18 +1063,38 @@ function pick2amStream() {
 }
 
 
-// PETA scallop feed: subtle zoom slider, nothing else interactive.
-window.initPetaZoom = function () {
-    const slider = document.getElementById('peta-zoom');
-    const frame = document.getElementById('peta-scallop-frame');
+// PETA live feeds: a subtle zoom slider each, nothing else interactive.
+// Scale around the middle of the frame so the PETA pin in the centre column stays put.
+function bindPetaZoom(sliderId, frameId) {
+    const slider = document.getElementById(sliderId);
+    const frame = document.getElementById(frameId);
     if (!slider || !frame || slider.dataset.bound === '1') return;
     slider.dataset.bound = '1';
+    // Optional data-focus-y: the pixel row of the frame that should sit in the middle of the crop box.
+    const focusY = parseInt(frame.dataset.focusY, 10);
+    // Focus mode: place frame pixel row `focusY` in the middle of the crop box, then scale from that point.
     const apply = () => {
         const scale = parseFloat(slider.value) || 0.46;
-        // Scale around the middle of the frame so the PETA pin in the centre column stays put.
-        frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+        if (isNaN(focusY)) {
+            frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+            return;
+        }
+        const boxH = frame.parentElement.getBoundingClientRect().height || 1;
+        const frameH = frame.offsetHeight || 1;
+        // Element sits at top:50%,left:0 with margin-left:-frameW/2 handled via left:50% + -50% X.
+        // Put frame row `focusY` at the box centre: move the frame up by focusY*scale, then up by half its scaled height.
+        // Screen y of frame row focusY must equal boxH/2:
+        //   ty + focusY*scale == boxH/2   (frame's own top edge sits at ty)
+        const ty = boxH / 2 - focusY * scale;
+        const dx = -266 * scale - 177;
+        frame.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + scale + ')';
     };
     slider.addEventListener('input', apply);
     slider.addEventListener('change', apply);
     apply();
+}
+
+window.initPetaZoom = function () {
+    bindPetaZoom('peta-zoom', 'peta-scallop-frame');
+    bindPetaZoom('peta-chicken-zoom', 'peta-chicken-frame');
 };
