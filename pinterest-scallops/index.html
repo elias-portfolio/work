@@ -71,6 +71,10 @@ main { max-width:1800px; margin:0 auto; padding:0 16px 56px; }
 .feed { display:flex; align-items:flex-start; gap:12px; column-count:auto !important; }
 .masonry-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; }
 .pin { display:block; width:100%; margin:0 0 18px; }
+/* embedded: clip internal scrollbars */
+html,body{overflow:hidden !important;scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0 !important;height:0 !important}
+/* data-embedded-noscroll */
 </style>
 </head>
 <body>
