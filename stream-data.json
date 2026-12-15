@@ -5,7 +5,7 @@
     "extracted_from": "2amtext_tailscale_kimi_blend_v2.html",
     "generated_at": "2026-04-16",
     "version": "resurrection-scaffold-v3-japan-caboverde-cron",
-    "updated_at": "2026-09-14",
+    "updated_at": "2026-12-15",
     "stream_repair_2026_09_03": "Comprehensive stream audit and repair: Replaced dead streams for UTC-12 (NASA ISS HD awQzjn72bI0), UTC-11 (NASA ISS 24/7 tj4knR4r1UU), UTC-9 (Surfline Hawaii hm9iAviOZ20, fallback Kilauea Volcano iws3rh5vLAQ), UTC-6 (CDMX Reforma 0Z3ZLD9JNLs, fallbacks Popocatépetl Volcano xytHO8TgCBE & Fuego Volcano cNW2nytVkfs), UTC-5 (Kingston Half Way Tree C71bNZ1coG4), UTC-3 (Porto de Santos 5BxqzvR6TgM, fallback GRU Airport 9HHg3tv9Oas), UTC-2 (Reykjavik LIVE tYgGEC-ESTw, fallback Iceland Volcano Watch qkSvU9j4kqM), UTC-1 (Capo Verde Praia da Cruz still live3606.jpg, fallback Teide Volcano bZah1iB1xeI), and UTC+2 (Berlin Alexanderplatz IRqboacDNFg). All verified with yt-dlp, HLS local proxy and image fetches.",
     "brasilia_repair_note": "Offset -3 primary changed from dead asziETEK8J8 to Santos port tMYtrEBNVAU after local yt-dlp/embed/frame validation.",
     "reykjavik_repair_note": "Offset -2 primary changed from unavailable Aurora Reykjavík YouTube id 6xOnr8Ukeb0 to current Aurora Reykjavík live stream iqkZCpPVeJ0. Verified 2026-05-28: live_status=is_live, playable_in_embed=true; HLS proxy returns a YouTube live manifest redirect. Iceland Volcano Watch 4B-xBkUX4jM and Reykjavik Iceland LIVE tYgGEC-ESTw retained as verified fallbacks.",
@@ -14,7 +14,9 @@
     "kazakhstan_combo_note": "Offset +5 changed from Karachi/Pakistan to Kazakhstan UTC+5 combo. On 2026-04-28, dead Astana Atameken live id aSZT76rBQyw was replaced by GEONET Almaty live mountain/city IP camera MmlDKqnfEpY after yt-dlp validation.",
     "jamaica_repair_note": "Offset -5 changed from flaky Downtown Kingston UH9Jv_NEdcc to Barbican St Andrew Kingston street cam XF9fcTdr6MQ. Verified 2026-05-16: live_status=is_live, playable_in_embed=true. Downtown Kingston retained as fallback with additional Kingston/Jamaica street fallbacks.",
     "habitless_minus10_repair_note": "Offset -10 changed from dead zPH5KtjJFaQ to Sen ISS 4K earth livestream fO9e9jnhYK8. Verified 2026-05-16: live_status=is_live, playable_in_embed=true. Added earth/ISS fallback candidates.",
-    "montreal_repair_note": "Offset -4 primary promoted from dead waDFkGGIIdA to working Montreal Trudeau Airport 24R C6eSiTr3SE8. Verified by visual heartbeat 2026-05-16: live_status=is_live, playable_in_embed=true."
+    "montreal_repair_note": "Offset -4 primary promoted from dead waDFkGGIIdA to working Montreal Trudeau Airport 24R C6eSiTr3SE8. Verified by visual heartbeat 2026-05-16: live_status=is_live, playable_in_embed=true.",
+    "canada_audio_note": "2026-12-15: UTC-4 audio is now the Canada slot, not Montreal-only. CBC Radio 1 Toronto (cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8, HLS/AAC, CORS *) replaced N10AS in all four tables (2amtext.html, radiomp3.html, js/script.js, this file). N10AS (n10as.radiocult.fm/stream) was never a Canadian station — it is Berlin-based — and its stream answers 200 but returned zero bytes in the check, so it was not kept. Verified 2026-12-15: master 200 application/x-mpegURL, chunklist 200, segment 200 (159878 bytes) decoding as 48 kHz stereo AAC.",
+    "audio_stream_divergence_note": "2026-12-15: 2amtext.html and radiomp3.html had already diverged (-1, -8, -6, -2, +1, +5, +9). Only -4 was aligned in this change; the remaining divergences are unresolved and should not be assumed to be correct."
   },
   "streamLocations": {
     "-12": "Habitless Zone",
@@ -85,9 +87,12 @@
       "station": "Mixlr Channel"
     },
     "-4": {
-      "url": "https://n10as.radiocult.fm/stream",
+      "url": "https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8",
       "status": "working",
-      "station": "N10AS"
+      "station": "CBC Radio 1 Toronto",
+      "location": "Toronto, Canada",
+      "format": "hls",
+      "note": "Canada slot (UTC-4, America/Toronto). Verified 2026-12-15: master 200 with Access-Control-Allow-Origin *, adaptive_128 chunklist 200, 159878-byte AAC segment decoded 48 kHz stereo. Replacements if it dies: CBC Radio 1 Vancouver ES_R1PVC (2041050), CBC Radio 1 Halifax ES_R1AHF (2040987), ICI Radio-Canada Première Montréal rcavliveaudio.akamaized.net/hls/live/2006635/P-2QMTL0_MTL/playlist.m3u8 (200 but no CORS header, so it needs the radio-proxy and relative paths that hls.js/an <audio> cannot resolve)."
     },
     "-3": {
       "url": "https://servidor24-1.brlogic.com:7516/live",
