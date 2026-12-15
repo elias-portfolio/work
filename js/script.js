@@ -209,6 +209,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     <img src="images/peta-salmon.gif?v=peta5" alt="a salmon swimming in the river" width="480" height="270" style="display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #EBEBEB; background: #ffffff;">
                     <figcaption style="font-size: 13px; font-family: 'Suisse', 'sans-serif'; text-transform: none; color: #555; margin-top: 8px; line-height: 1.4;">a salmon swimming in the river</figcaption>
                 </figure>
+                <a href="images/peta-scallops-feed-full.gif?v=peta1" target="_blank" rel="noopener" style="display:block; margin:0 0 22px 12px; max-width:calc(100% - 12px);">
+                    <img src="images/peta-scallops-feed-full.gif?v=peta1" alt="The full, uncropped scallop search results on Pinterest" width="512" height="480" style="display:block; width:100%; height:auto; border-radius:8px;">
+                </a>
                 <a href="images/peta-scallops-feed.gif?v=peta4" target="_blank" rel="noopener" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; margin:0 0 22px 12px; border-radius:8px;">
                     <img src="images/peta-scallops-feed.gif?v=peta4" alt="A live scallop among scallop recipes on Pinterest" width="512" height="480" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:166.66% !important; max-width:none !important; height:auto;">
                 </a>
