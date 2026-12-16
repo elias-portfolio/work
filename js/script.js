@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div id="peta-zoom-box" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
                     <iframe id="peta-scallop-frame" src="pinterest-scallops/index.html?v=peta23" data-anchor-x="650" data-anchor-y="0" title="Live scallop feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert style="position:absolute; top:0; left:0; transform-origin:top left; transform:translate(0px, 0px) scale(0.46); width:1300px !important; max-width:none !important; height:3000px; border:0; pointer-events:none; overflow:hidden;"></iframe>
                     <div style="position:absolute; left:10px; bottom:10px; z-index:2; display:flex; align-items:center; gap:8px; padding:5px 9px; border-radius:999px; background:rgba(255,255,255,.34); backdrop-filter:blur(3px); border:1px solid rgba(0,0,0,.05); transition:background .2s ease, opacity .2s ease; opacity:.75;">
-                        <input id="peta-zoom" type="range" min="1.00" max="2.45" step="0.01" value="1.61" aria-label="Zoom the scallop search results" style="display:block; width:104px; height:14px; margin:0; padding:0; background:transparent; accent-color:rgba(17,17,17,.72); cursor:pointer; pointer-events:auto;">
+                        <input id="peta-zoom" type="range" min="1.00" max="2.45" step="0.01" value="1.00" aria-label="Zoom the scallop search results" style="display:block; width:104px; height:14px; margin:0; padding:0; background:transparent; accent-color:rgba(17,17,17,.72); cursor:pointer; pointer-events:auto;">
                         <span aria-hidden="true" style="font-size:10px; line-height:1; font-family:'Suisse','sans-serif'; color:rgba(80,80,80,.7); text-transform:none; white-space:nowrap;">zoom</span>
                     </div>
                     </div>
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div id="peta-chicken-zoom-box" style="display:block; position:relative; overflow:hidden; aspect-ratio:1.05; width:100%; border-radius:8px;">
                     <iframe id="peta-chicken-frame" src="pinterest-chicken/index.html?cols=5&v=peta6" width="1300" height="6000" data-anchor-x="650" data-anchor-y="0" title="Live chicken feed mockup (non-interactive)" scrolling="no" tabindex="-1" aria-hidden="true" inert style="position:absolute; top:0; left:0; transform-origin:top left; transform:translate(0px, 0px) scale(0.46); width:1300px !important; max-width:none !important; height:6000px; border:0; pointer-events:none; overflow:hidden;"></iframe>
                     <div style="position:absolute; left:10px; bottom:10px; z-index:2; display:flex; align-items:center; gap:8px; padding:5px 9px; border-radius:999px; background:rgba(255,255,255,.34); backdrop-filter:blur(3px); border:1px solid rgba(0,0,0,.05); transition:background .2s ease, opacity .2s ease; opacity:.75;">
-                        <input id="peta-chicken-zoom" type="range" min="1.00" max="2.45" step="0.01" value="1.33" aria-label="Zoom the chicken search results" style="display:block; width:104px; height:14px; margin:0; padding:0; background:transparent; accent-color:rgba(17,17,17,.72); cursor:pointer; pointer-events:auto;">
+                        <input id="peta-chicken-zoom" type="range" min="1.00" max="2.45" step="0.01" value="1.00" aria-label="Zoom the chicken search results" style="display:block; width:104px; height:14px; margin:0; padding:0; background:transparent; accent-color:rgba(17,17,17,.72); cursor:pointer; pointer-events:auto;">
                         <span aria-hidden="true" style="font-size:10px; line-height:1; font-family:'Suisse','sans-serif'; color:rgba(80,80,80,.7); text-transform:none; white-space:nowrap;">zoom</span>
                     </div>
                     </div>
@@ -1070,7 +1070,7 @@ function bindPetaZoom(sliderId, frameId) {
     const anchorY = parseFloat(frame.dataset.anchorY) || 0;
 
     const apply = () => {
-        const zoom = parseFloat(slider.value) || 1.33;
+        const zoom = parseFloat(slider.value) || 1.00;
         const box = frame.parentElement;
         if (!box) return;
         const boxW = box.clientWidth || 1;
